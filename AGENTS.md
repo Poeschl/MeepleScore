@@ -18,6 +18,8 @@ Keep the `README.md` introduction to two sentences plus a list of the main featu
 
 Vue 3 and Vite single-page application in TypeScript. Bulma with a custom SCSS theme, Font Awesome icons, `vue-i18n` (German and English), `idb` for IndexedDB, `vite-plugin-pwa` service worker, Vitest tests, ESLint. CI deploys the static build to GitHub Pages. The stack and its versions are listed in `docs/requirements.md` (section 5).
 
+`package.json` overrides the `glob` version of `workbox-build`, because the version range it requests has known vulnerabilities. Remove the override when `workbox-build` requests a fixed version.
+
 ## Project structure
 
 Same layout as the LANline frontend (`src/` with `__tests__`, `assets`, `config`, `views`, root `env.d.ts`):
