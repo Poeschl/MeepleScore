@@ -35,6 +35,10 @@ export type ValidationCode =
   | 'duplicatePlayer'
   | 'invalidWinTarget'
   | 'invalidPointsPerTurn'
+  | 'invalidDate'
+  | 'matchNotFound'
+  | 'matchNotOpen'
+  | 'playerNotFound'
 
 export class ValidationError extends Error {
   readonly code: ValidationCode
