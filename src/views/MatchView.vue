@@ -312,7 +312,8 @@ async function confirmAction(): Promise<void> {
   background: var(--bulma-background);
 }
 
-@media (width >= 900px) or ((orientation: landscape) and (width >= 640px)) {
+/* Totals stand above the ring in portrait and left of it in landscape (FR-14). */
+@media (orientation: landscape) {
   .match-board {
     flex-direction: row;
     gap: 1.5rem;
@@ -325,6 +326,7 @@ async function confirmAction(): Promise<void> {
 
   .match-ring {
     flex: 3;
+    min-height: min(300px, calc(100dvh - 8rem));
   }
 }
 </style>

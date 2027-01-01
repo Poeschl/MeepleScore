@@ -168,6 +168,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given a match with more than 8 players, then the user can reach each total by vertical scrolling.
   - Given an active drag on the score ring (FR-12), then all totals stay visible.
   - Given the score entry, then the system shows each player name and total in a circle in the color of that player.
+  - Given a portrait orientation, then the totals are above the score ring. Given a landscape orientation, then the totals are left of the score ring.
   - Given a total, when the user taps its circle, then the system rotates the total and the player name 90 degrees clockwise with an animation, and it opens no dialog.
   - Given a total at 270 degrees, when the user taps it, then the system returns it to 0 degrees.
   - Given a rotated total, then the other totals keep their rotation.
