@@ -2,11 +2,23 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowLeft, faClockRotateLeft, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowLeft,
+  faClockRotateLeft,
+  faFlagCheckered,
+  faPenToSquare,
+  faRepeat,
+  faRotateLeft,
+  faTrash,
+  faUpRightFromSquare,
+} from '@fortawesome/free-solid-svg-icons'
 import ChangeListDialog from '../components/ChangeListDialog.vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
+import MatchSettingsDialog from '../components/MatchSettingsDialog.vue'
 import PlayerTotal from '../components/PlayerTotal.vue'
 import ScoreRing from '../components/ScoreRing.vue'
 import TotalDialog from '../components/TotalDialog.vue'
+import { findOpenMatch } from '../domain/matches'
 import { totalsOf, winnerIds } from '../domain/scoring'
 import { appStore, errorMessageKey } from '../services/app-state'
 import { navigate } from '../services/navigation'
@@ -16,18 +28,28 @@ const props = defineProps<{ matchId: string }>()
 
 const { t } = useI18n()
 
+type Action = 'finish' | 'reopen' | 'delete'
+
 const activePlayerId = ref<string | null>(null)
 const editedPlayerId = ref<string | null>(null)
 const changesOpen = ref(false)
+const settingsOpen = ref(false)
+const pendingAction = ref<Action | null>(null)
 const errorKey = ref<string | undefined>(undefined)
 
-const match = computed(() => appStore.data.value.matches.find((candidate) => candidate.id === props.matchId))
+const matches = computed(() => appStore.data.value.matches)
+const match = computed(() => matches.value.find((candidate) => candidate.id === props.matchId))
 const isOpen = computed(() => match.value?.state === 'open')
 const totals = computed<ReadonlyMap<string, number>>(() => (match.value ? totalsOf(match.value) : new Map()))
 const winners = computed<ReadonlySet<string>>(() => (match.value ? winnerIds(match.value) : new Set()))
 const editedPlayer = computed(() =>
   match.value?.participants.find((participant) => participant.playerId === editedPlayerId.value),
 )
+// An open match elsewhere is finished when this one is reopened (FR-20).
+const otherOpenMatch = computed(() => {
+  const open = findOpenMatch(matches.value)
+  return open && open.id !== props.matchId ? open : undefined
+})
 // Up to four totals per row, so that eight totals and the ring fit on a small phone (FR-14).
 const columns = computed(() => {
   const count = match.value?.participants.length ?? 1
@@ -47,6 +69,48 @@ async function run(action: () => Promise<void>): Promise<void> {
     errorKey.value = errorMessageKey(error)
   }
 }
+
+const dialogTitle = computed(() => {
+  switch (pendingAction.value) {
+    case 'finish':
+      return t('match.finishTitle')
+    case 'reopen':
+      return otherOpenMatch.value ? t('match.reopenReplaceTitle') : t('match.reopenTitle')
+    case 'delete':
+      return t('match.deleteTitle')
+    case null:
+      return ''
+  }
+})
+
+const dialogText = computed(() => {
+  switch (pendingAction.value) {
+    case 'finish':
+      return t('match.finishText')
+    case 'reopen':
+      return otherOpenMatch.value ? t('match.reopenReplaceText') : t('match.reopenText')
+    case 'delete':
+      return t('match.deleteText')
+    case null:
+      return ''
+  }
+})
+
+// Finishing, reopening and deleting always ask first (FR-20, FR-23).
+async function confirmAction(): Promise<void> {
+  const action = pendingAction.value
+  pendingAction.value = null
+  if (action === 'finish') {
+    await run(() => appStore.finishMatch(props.matchId))
+  } else if (action === 'reopen') {
+    await run(() => appStore.reopenMatch(props.matchId))
+  } else if (action === 'delete') {
+    await run(async () => {
+      await appStore.deleteMatch(props.matchId)
+      navigate({ name: 'history' })
+    })
+  }
+}
 </script>
 
 <template>
@@ -64,17 +128,13 @@ async function run(action: () => Promise<void>): Promise<void> {
         {{ match?.gameName }}
       </h1>
       <template v-if="match">
-        <span
-          v-if="!isOpen"
-          class="tag is-success is-light"
-        >{{ t('match.finished') }}</span>
         <button
           v-if="isOpen"
           type="button"
           class="button"
-          :disabled="match.scoreChanges.length === 0"
           :aria-label="t('match.undo')"
           :title="t('match.undo')"
+          :disabled="match.scoreChanges.length === 0"
           @click="run(() => appStore.undoLastChange(matchId))"
         >
           <FontAwesomeIcon :icon="faRotateLeft" />
@@ -90,6 +150,76 @@ async function run(action: () => Promise<void>): Promise<void> {
         </button>
       </template>
     </header>
+
+    <template v-if="match">
+      <div class="match-meta">
+        <span
+          class="tag"
+          :class="isOpen ? 'is-warning' : 'is-success is-light'"
+        >
+          {{ isOpen ? t('match.open') : t('match.finished') }}
+        </span>
+        <div class="buttons match-actions">
+          <template v-if="isOpen">
+            <button
+              type="button"
+              class="button is-small"
+              @click="settingsOpen = true"
+            >
+              <FontAwesomeIcon
+                :icon="faPenToSquare"
+                class="mr-2"
+              />
+              {{ t('match.edit') }}
+            </button>
+            <button
+              type="button"
+              class="button is-small"
+              @click="pendingAction = 'finish'"
+            >
+              <FontAwesomeIcon
+                :icon="faFlagCheckered"
+                class="mr-2"
+              />
+              {{ t('match.finish') }}
+            </button>
+          </template>
+          <template v-else>
+            <button
+              type="button"
+              class="button is-small is-link"
+              @click="pendingAction = 'reopen'"
+            >
+              <FontAwesomeIcon
+                :icon="faUpRightFromSquare"
+                class="mr-2"
+              />
+              {{ t('match.reopen') }}
+            </button>
+            <button
+              type="button"
+              class="button is-small"
+              @click="navigate({ name: 'setup', rematchOf: matchId })"
+            >
+              <FontAwesomeIcon
+                :icon="faRepeat"
+                class="mr-2"
+              />
+              {{ t('match.rematch') }}
+            </button>
+          </template>
+          <button
+            type="button"
+            class="button is-small is-danger is-light"
+            :aria-label="t('match.delete')"
+            :title="t('match.delete')"
+            @click="pendingAction = 'delete'"
+          >
+            <FontAwesomeIcon :icon="faTrash" />
+          </button>
+        </div>
+      </div>
+    </template>
 
     <p
       v-if="errorKey"
@@ -151,6 +281,20 @@ async function run(action: () => Promise<void>): Promise<void> {
       :match="match"
       @close="changesOpen = false"
     />
+    <MatchSettingsDialog
+      v-if="match && settingsOpen"
+      :match="match"
+      @close="settingsOpen = false"
+    />
+    <ConfirmDialog
+      v-if="pendingAction"
+      :title="dialogTitle"
+      :text="dialogText"
+      :confirm-label="pendingAction === 'delete' ? t('common.delete') : t('common.confirm')"
+      :danger="pendingAction === 'delete'"
+      @confirm="confirmAction"
+      @cancel="pendingAction = null"
+    />
   </section>
 </template>
 
@@ -179,6 +323,18 @@ async function run(action: () => Promise<void>): Promise<void> {
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match-actions {
+  margin-bottom: 0;
 }
 
 .match .notification {

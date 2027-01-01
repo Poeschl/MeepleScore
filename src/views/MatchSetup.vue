@@ -9,8 +9,9 @@ import { playerText } from '../config/player-colors'
 import { nextFreeColor, type PlayerColor } from '../domain/colors'
 import { newestMatchOfGame, uniqueGameNames } from '../domain/history'
 import { createMatch, findOpenMatch, rematchDraft, type NewMatchInput, type PlayerSelection } from '../domain/matches'
-import type { Player, WinCondition } from '../domain/types'
-import { MAX_PLAYERS_PER_MATCH, POINTS_PER_TURN_OPTIONS, parseInteger } from '../domain/validation'
+import type { Player } from '../domain/types'
+import { MAX_PLAYERS_PER_MATCH, POINTS_PER_TURN_OPTIONS } from '../domain/validation'
+import { winConditionFrom, targetOf, type WinKind } from '../domain/win-condition'
 import { appStore, createRuleContext, errorMessageKey, storageRefused } from '../services/app-state'
 import { navigate } from '../services/navigation'
 import { requestPersistentStorage } from '../services/storage'
@@ -22,7 +23,7 @@ const { t } = useI18n()
 const gameName = ref('')
 const selected = ref<PlayerSelection[]>([])
 const startScore = ref('0')
-const winKind = ref<WinCondition['type']>('highest')
+const winKind = ref<WinKind>('highest')
 const winTarget = ref('0')
 const pointsPerTurn = ref(10)
 const newPlayerName = ref('')
@@ -131,23 +132,8 @@ function applyKnownGame(): void {
   }
   startScore.value = String(known.startScore)
   winKind.value = known.winCondition.type
-  if (known.winCondition.type === 'firstTo') {
-    winTarget.value = String(known.winCondition.target)
-  }
+  winTarget.value = targetOf(known.winCondition)
   pointsPerTurn.value = known.pointsPerTurn
-}
-
-function buildWinCondition(): WinCondition {
-  switch (winKind.value) {
-    case 'firstTo':
-      return { type: 'firstTo', target: parseInteger(winTarget.value) }
-    case 'highest':
-      return { type: 'highest' }
-    case 'lowest':
-      return { type: 'lowest' }
-    case 'none':
-      return { type: 'none' }
-  }
 }
 
 function buildInput(): NewMatchInput {
@@ -155,7 +141,7 @@ function buildInput(): NewMatchInput {
     gameName: gameName.value,
     participants: selected.value,
     startScore: startScore.value,
-    winCondition: buildWinCondition(),
+    winCondition: winConditionFrom(winKind.value, winTarget.value),
     pointsPerTurn: pointsPerTurn.value,
   }
 }
@@ -223,9 +209,7 @@ onMounted(() => {
   selected.value = [...draft.input.participants]
   startScore.value = String(source.startScore)
   winKind.value = source.winCondition.type
-  if (source.winCondition.type === 'firstTo') {
-    winTarget.value = String(source.winCondition.target)
-  }
+  winTarget.value = targetOf(source.winCondition)
   pointsPerTurn.value = source.pointsPerTurn
   skippedNames.value = [...draft.skippedNames]
 })

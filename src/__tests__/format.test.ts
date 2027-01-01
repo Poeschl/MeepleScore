@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSigned, initialsOf } from '../domain/format'
+import { formatSigned, fromDateTimeLocal, initialsOf, toDateTimeLocal } from '../domain/format'
 
 describe('initialsOf', () => {
   it('uses the first letters of the first two words', () => {
@@ -22,6 +22,30 @@ describe('initialsOf', () => {
 
     // then
     expect(initials).toBe('BE')
+  })
+})
+
+describe('datetime-local conversion', () => {
+  it('converts a stored match date to the input value and back', () => {
+    // given
+    const stored = new Date(2027, 0, 1, 18, 30).toISOString()
+
+    // when
+    const roundTrip = fromDateTimeLocal(toDateTimeLocal(stored))
+
+    // then
+    expect(roundTrip).toBe(stored)
+  })
+
+  it('keeps invalid input so that the rules can report it', () => {
+    // given
+    const value = 'not a date'
+
+    // when
+    const result = fromDateTimeLocal(value)
+
+    // then
+    expect(result).toBe('not a date')
   })
 })
 
