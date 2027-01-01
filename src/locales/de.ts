@@ -164,5 +164,10 @@ export default {
     importConfirm: 'Daten ersetzen',
     imported: 'Die Daten wurden importiert.',
   },
+  about: {
+    website: 'Website',
+    mastodon: 'Mastodon',
+    source: 'Quellcode auf GitHub',
+  },
   errors,
 } satisfies typeof en
