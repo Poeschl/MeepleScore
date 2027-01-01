@@ -155,7 +155,7 @@ export default {
     dataHint: 'Deine Matches und Spieler bleiben in diesem Browser. Exportiere sie, um eine Kopie zu behalten oder sie auf ein anderes Gerät zu übertragen.',
     export: 'Daten exportieren',
     exported: 'Die Exportdatei wurde erstellt.',
-    importChoose: 'Exportdatei auswählen',
+    importChoose: 'Daten importieren',
     importTitle: 'Alle gespeicherten Daten ersetzen?',
     importText: 'Die Datei ersetzt alle Spieler und Matches, die in diesem Browser gespeichert sind. Das lässt sich nicht rückgängig machen.',
     importConfirm: 'Daten ersetzen',
