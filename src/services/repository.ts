@@ -15,14 +15,16 @@ export interface Repository {
   replaceAll(data: AppData): Promise<void>
 }
 
-export function createRepository(database: Database): Repository {
+export function createRepository(openDatabase: Promise<Database>): Repository {
   return {
     async load() {
+      const database = await openDatabase
       const [players, matches] = await Promise.all([database.getAll('players'), database.getAll('matches')])
       return { players, matches }
     },
 
     async commit(changes) {
+      const database = await openDatabase
       const transaction = database.transaction(['players', 'matches'], 'readwrite')
       const players = transaction.objectStore('players')
       const matches = transaction.objectStore('matches')
@@ -42,6 +44,7 @@ export function createRepository(database: Database): Repository {
     },
 
     async replaceAll(data) {
+      const database = await openDatabase
       const transaction = database.transaction(['players', 'matches'], 'readwrite')
       const players = transaction.objectStore('players')
       const matches = transaction.objectStore('matches')

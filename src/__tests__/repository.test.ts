@@ -22,11 +22,9 @@ function matchWith(id: string, gameName: string): Match {
 }
 
 let database: Database
-let databaseName: string
 
 beforeEach(async () => {
-  databaseName = 'test-' + crypto.randomUUID()
-  database = await openDatabase(databaseName)
+  database = await openDatabase('test-' + crypto.randomUUID())
 })
 
 afterEach(() => {
@@ -36,7 +34,7 @@ afterEach(() => {
 describe('repository', () => {
   it('loads the players and matches that were committed', async () => {
     // given
-    const repository = createRepository(database)
+    const repository = createRepository(Promise.resolve(database))
     await repository.commit({ putPlayers: [ANNA, BEN], putMatches: [matchWith('match-1', 'Catan')] })
 
     // when
@@ -49,7 +47,7 @@ describe('repository', () => {
 
   it('removes deleted players and matches', async () => {
     // given
-    const repository = createRepository(database)
+    const repository = createRepository(Promise.resolve(database))
     await repository.commit({ putPlayers: [ANNA, BEN], putMatches: [matchWith('match-1', 'Catan')] })
 
     // when
@@ -62,7 +60,7 @@ describe('repository', () => {
 
   it('replaces all stored data', async () => {
     // given
-    const repository = createRepository(database)
+    const repository = createRepository(Promise.resolve(database))
     await repository.commit({ putPlayers: [ANNA], putMatches: [matchWith('match-1', 'Old')] })
 
     // when

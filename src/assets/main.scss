@@ -2,3 +2,11 @@
   $primary: #2e7d5b
 );
 @use "bulma/sass";
+
+// Touch targets of at least 44 x 44 CSS px (NFR-05).
+.button,
+.input,
+.select select,
+.checkbox {
+  min-height: 44px;
+}
