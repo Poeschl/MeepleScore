@@ -26,7 +26,7 @@
       cx="958.5"
       cy="330.5"
       r="81"
-      fill="#448e8f"
+      fill="#40e0d0"
     />
   </svg>
 </template>
