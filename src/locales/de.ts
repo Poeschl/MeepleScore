@@ -25,7 +25,6 @@ const errors = {
 export default {
   app: {
     title: 'MeepleScore',
-    tagline: 'Punkte an deinen Spieleabenden festhalten',
   },
   update: {
     available: 'Eine neue Version ist verfügbar. Deine Daten bleiben erhalten.',
@@ -49,6 +48,7 @@ export default {
     delete: 'Löschen',
     confirm: 'Bestätigen',
     close: 'Schließen',
+    save: 'Speichern',
   },
   colors: {
     red: 'Rot',
@@ -121,11 +121,19 @@ export default {
       'Dein Browser hat nicht zugesagt, deine Daten dauerhaft zu behalten. Bei Speichermangel kann er sie löschen. Füge MeepleScore zum Home-Bildschirm hinzu und exportiere deine Daten regelmäßig.',
   },
   match: {
+    back: 'Zurück',
+    undo: 'Letzte Punkteänderung rückgängig machen',
+    changes: 'Punkteänderungen',
+    noChanges: 'Noch keine Punkteänderung.',
+    newTotal: 'Gesamt {total}',
+    totalOf: 'Gesamt von {name}',
+    editTotal: 'Gesamt von {name} setzen',
+    rotateTotal: 'Gesamt von {name} drehen, aktuell {total}',
+    winner: 'Sieger',
     finished: 'Beendet',
     open: 'Offen',
     notFound: 'Dieses Match existiert nicht.',
     total: 'Gesamt',
-    winnerHighlight: 'Sieger',
   },
   settings: {
     title: 'Einstellungen',

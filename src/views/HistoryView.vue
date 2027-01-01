@@ -203,13 +203,11 @@ async function confirmDelete(): Promise<void> {
         <button
           type="button"
           class="button is-danger is-light"
+          :aria-label="t('common.delete')"
+          :title="t('common.delete')"
           @click="pendingDelete = match"
         >
-          <FontAwesomeIcon
-            :icon="faTrash"
-            class="mr-2"
-          />
-          {{ t('common.delete') }}
+          <FontAwesomeIcon :icon="faTrash" />
         </button>
       </div>
     </article>

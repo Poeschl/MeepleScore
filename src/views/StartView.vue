@@ -85,9 +85,6 @@ onMounted(async () => {
           </button>
         </nav>
       </header>
-      <p class="subtitle is-6">
-        {{ t('app.tagline') }}
-      </p>
 
       <p
         v-if="loadFailed"

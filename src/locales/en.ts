@@ -26,7 +26,6 @@ const errors: Record<ValidationCode | 'generic', string> = {
 export default {
   app: {
     title: 'MeepleScore',
-    tagline: 'Keep score at your game nights',
   },
   update: {
     available: 'A new version is available. Your data is kept.',
@@ -50,6 +49,7 @@ export default {
     delete: 'Delete',
     confirm: 'Confirm',
     close: 'Close',
+    save: 'Save',
   },
   colors: {
     red: 'Red',
@@ -122,11 +122,19 @@ export default {
       'Your browser did not agree to keep your data permanently. It can delete the data when storage runs low. Add MeepleScore to your home screen and export your data regularly.',
   },
   match: {
+    back: 'Back',
+    undo: 'Undo last score change',
+    changes: 'Score changes',
+    noChanges: 'No score change yet.',
+    newTotal: 'Total {total}',
+    totalOf: 'Total of {name}',
+    editTotal: 'Set total of {name}',
+    rotateTotal: 'Rotate total of {name}, currently {total}',
+    winner: 'Winner',
     finished: 'Finished',
     open: 'Open',
     notFound: 'This match does not exist.',
     total: 'Total',
-    winnerHighlight: 'Winner',
   },
   settings: {
     title: 'Settings',

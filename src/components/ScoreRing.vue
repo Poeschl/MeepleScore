@@ -1,0 +1,282 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { playerFill, playerOnFill, playerText } from '../config/player-colors'
+import { formatSigned, initialsOf } from '../domain/format'
+import { angleOf, moveRingDrag, pendingPoints, startRingDrag, type RingDrag } from '../domain/scoring'
+import type { Participant } from '../domain/types'
+
+// Above this count the handles are shown without a ring until the user taps one (FR-12).
+const MAX_PLAYERS_ON_RING = 6
+const CENTER = 150
+const RING_RADIUS = 124
+// 16 handles fit side by side on the circle, each at least 44 px wide at the minimum size.
+const HANDLE_RADIUS = 23
+const FULL_TURN = 2 * Math.PI
+
+const props = defineProps<{
+  participants: readonly Participant[]
+  pointsPerTurn: number
+}>()
+
+const emit = defineEmits<{
+  score: [playerId: string, points: number]
+  // The player of the active drag, so that the totals of the others can be dimmed.
+  active: [playerId: string | null]
+}>()
+
+interface ActiveDrag {
+  readonly playerId: string
+  readonly pointerId: number
+  readonly ring: RingDrag
+}
+
+const svg = useTemplateRef<SVGSVGElement>('svg')
+const drag = ref<ActiveDrag | null>(null)
+const focusedId = ref<string | null>(null)
+// A released handle also fires a click, which must not open the single ring again.
+let clickFollowsDrag = false
+
+const needsFocus = computed(() => props.participants.length > MAX_PLAYERS_ON_RING)
+const ringVisible = computed(() => !needsFocus.value || focusedId.value !== null)
+const handles = computed(() =>
+  props.participants
+    .map((participant, index) => ({
+      participant,
+      // Seats run clockwise from the top (FR-08).
+      angle: (index / props.participants.length) * FULL_TURN - Math.PI / 2,
+    }))
+    .filter(({ participant }) => focusedId.value === null || participant.playerId === focusedId.value),
+)
+const activeHandle = computed(() =>
+  handles.value.find(({ participant }) => participant.playerId === drag.value?.playerId),
+)
+const pending = computed(() => (drag.value ? pendingPoints(drag.value.ring, props.pointsPerTurn) : 0))
+const fullTurnDone = computed(() => Math.abs(drag.value?.ring.accumulatedAngle ?? 0) >= FULL_TURN)
+
+const arcPath = computed(() => {
+  if (!activeHandle.value || !drag.value) {
+    return ''
+  }
+  const start = activeHandle.value.angle
+  const sweep = drag.value.ring.accumulatedAngle % FULL_TURN
+  const from = pointAt(start)
+  const to = pointAt(start + sweep)
+  const largeArc = Math.abs(sweep) > Math.PI ? 1 : 0
+  const clockwise = sweep > 0 ? 1 : 0
+  return ['M', from.x, from.y, 'A', RING_RADIUS, RING_RADIUS, 0, largeArc, clockwise, to.x, to.y].join(' ')
+})
+
+function pointAt(angle: number): { x: number; y: number } {
+  return { x: CENTER + RING_RADIUS * Math.cos(angle), y: CENTER + RING_RADIUS * Math.sin(angle) }
+}
+
+function handlePosition(playerId: string, angle: number): string {
+  const moved = drag.value?.playerId === playerId ? drag.value.ring.accumulatedAngle : 0
+  const point = pointAt(angle + moved)
+  return 'translate(' + String(point.x) + ' ' + String(point.y) + ')'
+}
+
+function offsetFromCenter(event: PointerEvent): { dx: number; dy: number; scale: number } | undefined {
+  const box = svg.value?.getBoundingClientRect()
+  if (!box) {
+    return undefined
+  }
+  return {
+    dx: event.clientX - (box.left + box.width / 2),
+    dy: event.clientY - (box.top + box.height / 2),
+    scale: Math.min(box.width, box.height) / (2 * CENTER),
+  }
+}
+
+function onPointerDown(event: PointerEvent, playerId: string): void {
+  clickFollowsDrag = false
+  if (!ringVisible.value || drag.value || event.button !== 0) {
+    return
+  }
+  const offset = offsetFromCenter(event)
+  if (!offset) {
+    return
+  }
+  ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+  drag.value = { playerId, pointerId: event.pointerId, ring: startRingDrag(angleOf(offset.dx, offset.dy)) }
+  emit('active', playerId)
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const offset = offsetFromCenter(event)
+  if (!offset || drag.value?.pointerId !== event.pointerId) {
+    return
+  }
+  drag.value = { ...drag.value, ring: moveRingDrag(drag.value.ring, angleOf(offset.dx, offset.dy)) }
+}
+
+function onPointerUp(event: PointerEvent): void {
+  if (drag.value?.pointerId !== event.pointerId) {
+    return
+  }
+  const { playerId } = drag.value
+  const points = pending.value
+  clickFollowsDrag = true
+  endDrag()
+  focusedId.value = null
+  if (points !== 0) {
+    emit('score', playerId, points)
+  }
+}
+
+// The browser took the pointer away, for example for a system gesture. No score changes (FR-12).
+function onPointerCancel(event: PointerEvent): void {
+  if (drag.value?.pointerId === event.pointerId) {
+    endDrag()
+  }
+}
+
+function endDrag(): void {
+  drag.value = null
+  emit('active', null)
+}
+
+function onHandleClick(playerId: string): void {
+  if (needsFocus.value && focusedId.value === null && !clickFollowsDrag) {
+    focusedId.value = playerId
+  }
+  clickFollowsDrag = false
+}
+
+function onDocumentPointerDown(event: PointerEvent): void {
+  if (focusedId.value === null || drag.value) {
+    return
+  }
+  const offset = offsetFromCenter(event)
+  if (offset && Math.hypot(offset.dx, offset.dy) > (RING_RADIUS + HANDLE_RADIUS) * offset.scale) {
+    focusedId.value = null
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocumentPointerDown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
+})
+</script>
+
+<template>
+  <!-- Hidden from assistive technology: the number field is the alternative to the ring (NFR-10). -->
+  <svg
+    ref="svg"
+    class="score-ring"
+    :viewBox="'0 0 ' + 2 * CENTER + ' ' + 2 * CENTER"
+    aria-hidden="true"
+  >
+    <circle
+      v-if="ringVisible"
+      class="score-ring-track"
+      :cx="CENTER"
+      :cy="CENTER"
+      :r="RING_RADIUS"
+    />
+    <template v-if="activeHandle">
+      <circle
+        v-if="fullTurnDone"
+        class="score-ring-turn"
+        :cx="CENTER"
+        :cy="CENTER"
+        :r="RING_RADIUS"
+        :style="{ stroke: playerFill(activeHandle.participant.color) }"
+      />
+      <path
+        class="score-ring-arc"
+        :d="arcPath"
+        :style="{ stroke: playerFill(activeHandle.participant.color) }"
+      />
+      <text
+        class="score-ring-pending"
+        :x="CENTER"
+        :y="CENTER"
+        :style="{ fill: playerText(activeHandle.participant.color) }"
+      >{{ formatSigned(pending) }}</text>
+    </template>
+    <g
+      v-for="{ participant, angle } in handles"
+      :key="participant.playerId"
+      class="score-ring-handle"
+      :class="{ 'is-dimmed': drag && drag.playerId !== participant.playerId, 'is-draggable': ringVisible }"
+      :transform="handlePosition(participant.playerId, angle)"
+      :data-player="participant.playerId"
+      @pointerdown="onPointerDown($event, participant.playerId)"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerCancel"
+      @lostpointercapture="onPointerCancel"
+      @click="onHandleClick(participant.playerId)"
+    >
+      <circle
+        :r="HANDLE_RADIUS"
+        :style="{ fill: playerFill(participant.color) }"
+      />
+      <text :style="{ fill: playerOnFill(participant.color) }">{{ initialsOf(participant.name) }}</text>
+    </g>
+  </svg>
+</template>
+
+<style scoped>
+.score-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.score-ring text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-weight: 700;
+}
+
+.score-ring-track,
+.score-ring-turn,
+.score-ring-arc {
+  fill: none;
+}
+
+.score-ring-track {
+  stroke: var(--bulma-border);
+  stroke-width: 10;
+}
+
+.score-ring-turn {
+  opacity: 0.4;
+  stroke-width: 10;
+}
+
+.score-ring-arc {
+  stroke-linecap: round;
+  stroke-width: 14;
+}
+
+.score-ring-pending {
+  font-size: 56px;
+}
+
+.score-ring-handle {
+  cursor: pointer;
+  font-size: 17px;
+  /* A drag must not scroll the page. */
+  touch-action: none;
+}
+
+.score-ring-handle.is-draggable {
+  cursor: grab;
+}
+
+.score-ring-handle circle {
+  stroke: var(--bulma-scheme-main);
+  stroke-width: 2;
+}
+
+.score-ring-handle.is-dimmed {
+  opacity: 0.25;
+}
+</style>
