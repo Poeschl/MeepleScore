@@ -16,7 +16,7 @@ function matchWith(id: string, gameName: string): Match {
     winCondition: { type: 'highest' },
     startScore: 0,
     pointsPerTurn: 10,
-    participants: [{ playerId: ANNA.id, name: ANNA.name, color: '#c62828', rotation: 0 }],
+    participants: [{ playerId: ANNA.id, name: ANNA.name, color: 'red', rotation: 0 }],
     scoreChanges: [],
   }
 }

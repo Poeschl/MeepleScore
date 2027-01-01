@@ -11,7 +11,7 @@ function matchWith(id: string, gameName: string, date: string, playerNames: stri
     winCondition: { type: 'none' },
     startScore: 0,
     pointsPerTurn: 10,
-    participants: playerNames.map((name) => ({ playerId: name, name, color: '#000000', rotation: 0 })),
+    participants: playerNames.map((name) => ({ playerId: name, name, color: 'red', rotation: 0 })),
     scoreChanges: [],
   }
 }

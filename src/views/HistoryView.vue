@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import { playerText } from '../config/player-colors'
 import { totalOf, winnerIds } from '../domain/scoring'
 import { filterMatches, sortNewestFirst, uniqueGameNames, uniquePlayerNames } from '../domain/history'
 import type { Match } from '../domain/types'
@@ -180,7 +181,7 @@ async function confirmDelete(): Promise<void> {
         <li
           v-for="participant in match.participants"
           :key="participant.playerId"
-          :style="{ color: participant.color }"
+          :style="{ color: playerText(participant.color) }"
           :class="{ 'has-text-weight-bold': winnerIds(match).has(participant.playerId) }"
         >
           {{ participant.name }}: {{ totalOf(match, participant.playerId) }}

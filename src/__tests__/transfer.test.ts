@@ -13,7 +13,7 @@ const OPEN_MATCH: Match = {
   winCondition: { type: 'firstTo', target: 10 },
   startScore: 0,
   pointsPerTurn: 50,
-  participants: [{ playerId: 'player-anna', name: 'Anna', color: '#c62828', rotation: 0 }],
+  participants: [{ playerId: 'player-anna', name: 'Anna', color: 'red', rotation: 0 }],
   scoreChanges: [
     {
       id: 'change-1',

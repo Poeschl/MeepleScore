@@ -63,7 +63,7 @@ describe('app store', () => {
     const ben = await store.addPlayer('Ben')
     const settings = {
       gameName: 'Catan',
-      participants: [anna, ben].map((player) => ({ playerId: player.id, name: player.name, color: '#c62828' })),
+      participants: [anna, ben].map((player) => ({ playerId: player.id, name: player.name, color: 'red' as const })),
       startScore: 0,
       winCondition: { type: 'highest' } as const,
       pointsPerTurn: 10,
@@ -96,7 +96,7 @@ describe('app store', () => {
     const anna = await store.addPlayer('Anna')
     await store.createMatch({
       gameName: 'Catan',
-      participants: [{ playerId: anna.id, name: anna.name, color: '#c62828' }],
+      participants: [{ playerId: anna.id, name: anna.name, color: 'red' }],
       startScore: 0,
       winCondition: { type: 'none' },
       pointsPerTurn: 10,
@@ -116,7 +116,7 @@ describe('app store', () => {
     const anna = await store.addPlayer('Anna')
     await store.createMatch({
       gameName: 'Catan',
-      participants: [{ playerId: anna.id, name: anna.name, color: '#c62828' }],
+      participants: [{ playerId: anna.id, name: anna.name, color: 'red' }],
       startScore: 0,
       winCondition: { type: 'none' },
       pointsPerTurn: 10,
@@ -138,7 +138,7 @@ describe('app store', () => {
     const repository = memoryRepository()
     const store = createStore(repository)
     const anna = await store.addPlayer('Anna')
-    const participants = [{ playerId: anna.id, name: anna.name, color: '#c62828' }]
+    const participants = [{ playerId: anna.id, name: anna.name, color: 'red' as const }]
     const settings = { participants, startScore: 0, winCondition: { type: 'none' } as const, pointsPerTurn: 10 as const }
     await store.createMatch({ ...settings, gameName: 'First' })
     await store.createMatch({ ...settings, gameName: 'Second' })

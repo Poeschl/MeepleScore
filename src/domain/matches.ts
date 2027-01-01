@@ -1,3 +1,4 @@
+import type { PlayerColor } from './colors'
 import { nextRotation, totalOf } from './scoring'
 import type { Match, Player, ScoreChange, WinCondition } from './types'
 import {
@@ -19,7 +20,7 @@ export interface RuleContext {
 export interface PlayerSelection {
   readonly playerId: string
   readonly name: string
-  readonly color: string
+  readonly color: PlayerColor
 }
 
 export interface NewMatchInput {

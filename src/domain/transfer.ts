@@ -1,3 +1,4 @@
+import { isPlayerColor, type PlayerColor } from './colors'
 import type { AppData, Match, MatchState, Participant, Player, ScoreChange, WinCondition } from './types'
 import {
   ValidationError,
@@ -16,7 +17,7 @@ export const EXPORT_FORMAT_VERSION = 1
 export interface ExportedParticipant {
   readonly playerId: string
   readonly name: string
-  readonly color: string
+  readonly color: PlayerColor
 }
 
 export interface ExportedMatch extends Omit<Match, 'participants'> {
@@ -122,10 +123,14 @@ function readMatch(value: unknown): Match {
 
 function readParticipant(value: unknown): Participant {
   const record = asRecord(value)
+  const color = readString(record, 'color')
+  if (!isPlayerColor(color)) {
+    throw new ValidationError('invalidImportFile')
+  }
   return {
     playerId: readString(record, 'playerId'),
-    name: readString(record, 'name'),
-    color: readString(record, 'color'),
+    name: validatePlayerName(readString(record, 'name')),
+    color,
     // Rotation is not part of the file (FR-25), so imported participants start unrotated.
     rotation: 0,
   }

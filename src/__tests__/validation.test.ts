@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_PLAYERS_PER_MATCH,
-  PLAYER_COLORS,
   ValidationError,
   nameKey,
-  nextFreeColor,
   parseInteger,
   validateGameName,
   validatePlayerCount,
@@ -277,31 +275,5 @@ describe('validatePlayerCount', () => {
 
     // then
     expect(code).toBe('tooManyPlayers')
-  })
-})
-
-describe('nextFreeColor', () => {
-  it('returns the first palette color that is not used yet', () => {
-    // given
-    const used = [PLAYER_COLORS[0] ?? '', PLAYER_COLORS[1] ?? '']
-
-    // when
-    const color = nextFreeColor(used)
-
-    // then
-    expect(color).toBe(PLAYER_COLORS[2])
-  })
-
-  it('returns a different color for each of 16 players', () => {
-    // given
-    const used: string[] = []
-
-    // when
-    for (let index = 0; index < MAX_PLAYERS_PER_MATCH; index++) {
-      used.push(nextFreeColor(used))
-    }
-
-    // then
-    expect(new Set(used).size).toBe(MAX_PLAYERS_PER_MATCH)
   })
 })

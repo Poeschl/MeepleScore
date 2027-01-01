@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { playerText } from '../config/player-colors'
 import { totalOf, winnerIds } from '../domain/scoring'
 import { appStore } from '../services/app-state'
 import { navigate } from '../services/navigation'
@@ -64,13 +65,13 @@ function formatDate(value: string): string {
           >
             <p
               class="has-text-weight-semibold"
-              :style="{ color: participant.color }"
+              :style="{ color: playerText(participant.color) }"
             >
               {{ participant.name }}
             </p>
             <p
               class="title is-2"
-              :style="{ color: participant.color }"
+              :style="{ color: playerText(participant.color) }"
             >
               {{ totalOf(match, participant.playerId) }}
             </p>

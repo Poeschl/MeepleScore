@@ -5,25 +5,6 @@ export const GAME_NAME_MAX_LENGTH = 60
 export const MAX_PLAYERS_PER_MATCH = 16
 export const POINTS_PER_TURN_OPTIONS: readonly PointsPerTurn[] = [10, 50, 100]
 
-export const PLAYER_COLORS: readonly string[] = [
-  '#c62828',
-  '#1565c0',
-  '#2e7d32',
-  '#ef6c00',
-  '#6a1b9a',
-  '#00838f',
-  '#ad1457',
-  '#4e342e',
-  '#283593',
-  '#558b2f',
-  '#5d4037',
-  '#37474f',
-  '#d84315',
-  '#00695c',
-  '#8e24aa',
-  '#827717',
-]
-
 export type ValidationCode =
   | 'emptyPlayerName'
   | 'playerNameTooLong'
@@ -132,11 +113,4 @@ export function validatePlayerCount(count: number): void {
   if (count > MAX_PLAYERS_PER_MATCH) {
     throw new ValidationError('tooManyPlayers')
   }
-}
-
-export function nextFreeColor(usedColors: readonly string[]): string {
-  return (
-    PLAYER_COLORS.find((color) => !usedColors.includes(color)) ??
-    PLAYER_COLORS[usedColors.length % PLAYER_COLORS.length]
-  )
 }

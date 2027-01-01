@@ -39,8 +39,8 @@ function input(overrides: Partial<NewMatchInput> = {}): NewMatchInput {
   return {
     gameName: 'Catan',
     participants: [
-      { playerId: ANNA.id, name: ANNA.name, color: '#c62828' },
-      { playerId: BEN.id, name: BEN.name, color: '#1565c0' },
+      { playerId: ANNA.id, name: ANNA.name, color: 'red' },
+      { playerId: BEN.id, name: BEN.name, color: 'blue' },
     ],
     startScore: 0,
     winCondition: { type: 'highest' },
@@ -194,7 +194,7 @@ describe('createMatch', () => {
 
   it('rejects the same player twice', () => {
     // given
-    const selection = { playerId: ANNA.id, name: ANNA.name, color: '#c62828' }
+    const selection = { playerId: ANNA.id, name: ANNA.name, color: 'red' as const }
     const matchInput = input({ participants: [selection, selection] })
 
     // when

@@ -6,5 +6,9 @@ export async function requestPersistentStorage(): Promise<boolean> {
   if (!storage?.persist) {
     return false
   }
-  return storage.persist()
+  try {
+    return await storage.persist()
+  } catch {
+    return false
+  }
 }

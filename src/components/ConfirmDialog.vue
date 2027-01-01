@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import BaseDialog from './BaseDialog.vue'
 
 defineProps<{
   title: string
@@ -17,43 +18,27 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div
-    class="modal is-active"
-    role="dialog"
-    aria-modal="true"
-    @keydown.esc="emit('cancel')"
+  <BaseDialog
+    :title="title"
+    @close="emit('cancel')"
   >
-    <div
-      class="modal-background"
-      @click="emit('cancel')"
-    />
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">
-          {{ title }}
-        </p>
-      </header>
-      <section class="modal-card-body">
-        <p>{{ text }}</p>
-      </section>
-      <footer class="modal-card-foot buttons is-justify-content-flex-end">
-        <button
-          type="button"
-          class="button"
-          autofocus
-          @click="emit('cancel')"
-        >
-          {{ t('common.cancel') }}
-        </button>
-        <button
-          type="button"
-          class="button"
-          :class="danger ? 'is-danger' : 'is-primary'"
-          @click="emit('confirm')"
-        >
-          {{ confirmLabel }}
-        </button>
-      </footer>
-    </div>
-  </div>
+    <p>{{ text }}</p>
+    <template #actions>
+      <button
+        type="button"
+        class="button"
+        @click="emit('cancel')"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button
+        type="button"
+        class="button"
+        :class="danger ? 'is-danger' : 'is-primary'"
+        @click="emit('confirm')"
+      >
+        {{ confirmLabel }}
+      </button>
+    </template>
+  </BaseDialog>
 </template>

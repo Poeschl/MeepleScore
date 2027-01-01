@@ -3,17 +3,14 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faArrowDown, faArrowUp, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import ColorPicker from '../components/ColorPicker.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import { playerText } from '../config/player-colors'
+import { nextFreeColor, type PlayerColor } from '../domain/colors'
 import { newestMatchOfGame, uniqueGameNames } from '../domain/history'
 import { createMatch, findOpenMatch, rematchDraft, type NewMatchInput, type PlayerSelection } from '../domain/matches'
 import type { Player, WinCondition } from '../domain/types'
-import {
-  MAX_PLAYERS_PER_MATCH,
-  PLAYER_COLORS,
-  POINTS_PER_TURN_OPTIONS,
-  nextFreeColor,
-  parseInteger,
-} from '../domain/validation'
+import { MAX_PLAYERS_PER_MATCH, POINTS_PER_TURN_OPTIONS, parseInteger } from '../domain/validation'
 import { appStore, createRuleContext, errorMessageKey, storageRefused } from '../services/app-state'
 import { navigate } from '../services/navigation'
 import { requestPersistentStorage } from '../services/storage'
@@ -40,6 +37,9 @@ let pendingInput: NewMatchInput | undefined
 const players = computed(() => appStore.data.value.players)
 const matches = computed(() => appStore.data.value.matches)
 const knownGames = computed(() => uniqueGameNames(matches.value))
+const colorOwners = computed<Partial<Record<PlayerColor, string>>>(() =>
+  Object.fromEntries(selected.value.map((participant) => [participant.color, participant.name])),
+)
 
 function isSelected(playerId: string): boolean {
   return selected.value.some((participant) => participant.playerId === playerId)
@@ -82,7 +82,7 @@ function moveParticipant(index: number, step: -1 | 1): void {
 }
 
 // Choosing a color that another player has swaps the two colors (FR-08).
-function chooseColor(index: number, color: string): void {
+function chooseColor(index: number, color: PlayerColor): void {
   const current = selected.value.at(index)
   if (!current || current.color === color) {
     return
@@ -162,9 +162,12 @@ function buildInput(): NewMatchInput {
 
 async function save(input: NewMatchInput): Promise<void> {
   busy.value = true
+  const isFirstMatch = matches.value.length === 0
   try {
     await appStore.createMatch(input)
-    storageRefused.value = !(await requestPersistentStorage())
+    if (isFirstMatch) {
+      void protectStorage()
+    }
     const open = findOpenMatch(appStore.data.value.matches)
     if (open) {
       navigate({ name: 'match', matchId: open.id })
@@ -174,6 +177,11 @@ async function save(input: NewMatchInput): Promise<void> {
   } finally {
     busy.value = false
   }
+}
+
+// Runs next to the navigation: the match is already saved, whatever the browser answers (NFR-08).
+async function protectStorage(): Promise<void> {
+  storageRefused.value = !(await requestPersistentStorage())
 }
 
 async function submit(): Promise<void> {
@@ -288,7 +296,7 @@ onMounted(() => {
         <button
           type="button"
           class="button is-ghost"
-          :aria-label="t('setup.deletePlayer')"
+          :aria-label="t('setup.deletePlayer', { name: player.name })"
           @click="pendingDeletePlayer = player"
         >
           <FontAwesomeIcon :icon="faTrash" />
@@ -329,60 +337,55 @@ onMounted(() => {
     >
       {{ t('setup.noSelectedPlayers') }}
     </p>
-    <ol v-else>
+    <ol
+      v-else
+      class="seats"
+    >
       <li
         v-for="(participant, index) in selected"
         :key="participant.playerId"
-        class="box is-flex is-flex-wrap-wrap is-align-items-center is-justify-content-space-between py-3"
+        class="seat"
       >
+        <span class="seat-number">{{ index + 1 }}.</span>
         <span
-          class="has-text-weight-semibold"
-          :style="{ color: participant.color }"
+          class="seat-name has-text-weight-semibold"
+          :style="{ color: playerText(participant.color) }"
         >{{ participant.name }}</span>
-        <div class="is-flex is-align-items-center">
-          <div class="select is-small mr-2">
-            <select
-              :aria-label="t('setup.color')"
-              :value="participant.color"
-              @change="chooseColor(index, ($event.target as HTMLSelectElement).value)"
-            >
-              <option
-                v-for="color in PLAYER_COLORS"
-                :key="color"
-                :value="color"
-                :style="{ color }"
-              >
-                {{ color }}
-              </option>
-            </select>
-          </div>
+        <ColorPicker
+          class="seat-color"
+          :model-value="participant.color"
+          :label="t('setup.colorOf', { name: participant.name })"
+          :owners="colorOwners"
+          @update:model-value="chooseColor(index, $event)"
+        />
+        <div class="seat-order">
           <button
             type="button"
-            class="button is-small"
+            class="button"
             :disabled="index === 0"
-            :aria-label="t('setup.moveUp')"
+            :aria-label="t('setup.moveUp', { name: participant.name })"
             @click="moveParticipant(index, -1)"
           >
             <FontAwesomeIcon :icon="faArrowUp" />
           </button>
           <button
             type="button"
-            class="button is-small ml-1"
+            class="button"
             :disabled="index === selected.length - 1"
-            :aria-label="t('setup.moveDown')"
+            :aria-label="t('setup.moveDown', { name: participant.name })"
             @click="moveParticipant(index, 1)"
           >
             <FontAwesomeIcon :icon="faArrowDown" />
           </button>
-          <button
-            type="button"
-            class="button is-small is-ghost ml-1"
-            :aria-label="t('common.close')"
-            @click="removeFromSelection(participant.playerId)"
-          >
-            <FontAwesomeIcon :icon="faXmark" />
-          </button>
         </div>
+        <button
+          type="button"
+          class="button is-ghost seat-remove"
+          :aria-label="t('setup.deselect', { name: participant.name })"
+          @click="removeFromSelection(participant.playerId)"
+        >
+          <FontAwesomeIcon :icon="faXmark" />
+        </button>
       </li>
     </ol>
 
@@ -502,3 +505,57 @@ onMounted(() => {
     />
   </section>
 </template>
+
+<style scoped>
+.seats {
+  list-style: none;
+}
+
+.seat {
+  display: grid;
+  grid-template-areas: 'number name color order remove';
+  grid-template-columns: auto 1fr auto auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--bulma-border-weak);
+}
+
+.seat-number {
+  grid-area: number;
+  min-width: 1.5rem;
+  color: var(--bulma-text-weak);
+}
+
+.seat-name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.seat-color {
+  grid-area: color;
+}
+
+.seat-order {
+  display: flex;
+  grid-area: order;
+  gap: 0.25rem;
+}
+
+.seat-remove {
+  grid-area: remove;
+}
+
+@media (width < 640px) {
+  .seat {
+    grid-template-areas:
+      'number name name remove'
+      '. color order order';
+    grid-template-columns: auto 1fr auto auto;
+  }
+
+  .seat-order {
+    justify-content: flex-end;
+  }
+}
+</style>

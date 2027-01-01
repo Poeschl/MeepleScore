@@ -1,3 +1,5 @@
+import type { PlayerColor } from './colors'
+
 export type Rotation = 0 | 90 | 180 | 270
 
 export type PointsPerTurn = 10 | 50 | 100
@@ -19,7 +21,7 @@ export interface Participant {
   // Refers to a saved player. The reference may dangle after the player is deleted (FR-03).
   readonly playerId: string
   readonly name: string
-  readonly color: string
+  readonly color: PlayerColor
   readonly rotation: Rotation
 }
 

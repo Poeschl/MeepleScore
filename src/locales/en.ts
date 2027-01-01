@@ -1,3 +1,4 @@
+import type { PlayerColor } from '../domain/colors'
 import type { ValidationCode } from '../domain/validation'
 
 const errors: Record<ValidationCode | 'generic', string> = {
@@ -14,7 +15,7 @@ const errors: Record<ValidationCode | 'generic', string> = {
   invalidPointsPerTurn: 'Choose 10, 50 or 100 points.',
   invalidDate: 'Enter a valid date.',
   invalidImportFile: 'This file is not a valid MeepleScore export.',
-  unsupportedFormatVersion: 'This export was made by a newer version of MeepleScore.',
+  unsupportedFormatVersion: 'This export was made by a newer or unknown version of MeepleScore.',
   duplicateSavedPlayer: 'The file contains two players with the same name.',
   multipleOpenMatches: 'The file contains more than one open match.',
   matchNotFound: 'The match does not exist any more.',
@@ -38,6 +39,7 @@ export default {
     unavailable: 'not available',
   },
   nav: {
+    label: 'Main',
     matches: 'Matches',
     newMatch: 'New match',
     settings: 'Settings',
@@ -49,6 +51,24 @@ export default {
     confirm: 'Confirm',
     close: 'Close',
   },
+  colors: {
+    red: 'Red',
+    blue: 'Blue',
+    green: 'Green',
+    yellow: 'Yellow',
+    purple: 'Purple',
+    orange: 'Orange',
+    turquoise: 'Turquoise',
+    pink: 'Pink',
+    brown: 'Brown',
+    gray: 'Gray',
+    navy: 'Navy blue',
+    lime: 'Lime',
+    sky: 'Sky blue',
+    wine: 'Wine red',
+    olive: 'Olive',
+    sand: 'Sand',
+  } satisfies Record<PlayerColor, string>,
   history: {
     title: 'Matches',
     empty: 'No match is saved yet.',
@@ -77,10 +97,11 @@ export default {
     noSelectedPlayers: 'Select at least one player.',
     newPlayer: 'New player',
     addPlayer: 'Add player',
-    moveUp: 'Move up',
-    moveDown: 'Move down',
-    color: 'Color',
-    deletePlayer: 'Delete saved player',
+    moveUp: 'Move {name} up',
+    moveDown: 'Move {name} down',
+    colorOf: 'Color of {name}',
+    deselect: 'Deselect {name}',
+    deletePlayer: 'Delete saved player {name}',
     startScore: 'Start score',
     winCondition: 'Win condition',
     win: {
@@ -98,7 +119,7 @@ export default {
     deletePlayerText: 'The player is removed from the selection. Existing matches keep the player.',
     rematchSkipped: 'These players were deleted and are not selected:',
     storageHint:
-      'Your browser does not keep the data permanently. Add MeepleScore to your home screen and export your data regularly.',
+      'Your browser did not agree to keep your data permanently. It can delete the data when storage runs low. Add MeepleScore to your home screen and export your data regularly.',
   },
   match: {
     finished: 'Finished',

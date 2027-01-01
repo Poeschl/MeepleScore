@@ -1,4 +1,5 @@
 import { shallowRef, type ShallowRef } from 'vue'
+import { applyPlayerColors } from './player-colors'
 import {
   createPreferenceStorage,
   readStoredTheme,
@@ -12,7 +13,9 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 export const themePreference: ShallowRef<ThemePreference> = shallowRef(readStoredTheme(preferences))
 
 function applyTheme(): void {
-  document.documentElement.dataset.theme = resolveTheme(themePreference.value, systemDark.matches)
+  const theme = resolveTheme(themePreference.value, systemDark.matches)
+  document.documentElement.dataset.theme = theme
+  applyPlayerColors(theme, document.documentElement.style)
 }
 
 export function setThemePreference(theme: ThemePreference): void {

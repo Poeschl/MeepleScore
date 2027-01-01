@@ -2,11 +2,12 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDice, faGear, faListUl, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faGear, faListUl, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { findOpenMatch } from '../domain/matches'
 import { appStore, storageRefused } from '../services/app-state'
 import { navigate, screen } from '../services/navigation'
 import { requestServiceWorkerVersion } from '../service-worker/version'
+import AppLogo from '../components/AppLogo.vue'
 import HistoryView from './HistoryView.vue'
 import MatchSetup from './MatchSetup.vue'
 import MatchView from './MatchView.vue'
@@ -45,15 +46,12 @@ onMounted(async () => {
     <div class="container">
       <header class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center mb-4">
         <h1 class="title is-3 is-flex is-align-items-center mb-2">
-          <FontAwesomeIcon
-            :icon="faDice"
-            class="mr-3"
-          />
+          <AppLogo class="mr-3" />
           {{ t('app.title') }}
         </h1>
         <nav
-          class="buttons"
-          aria-label="Main"
+          class="buttons app-nav"
+          :aria-label="t('nav.label')"
         >
           <button
             type="button"
@@ -62,7 +60,7 @@ onMounted(async () => {
           >
             <FontAwesomeIcon
               :icon="faListUl"
-              class="mr-2"
+              class="app-nav-icon mr-2"
             />
             {{ t('nav.matches') }}
           </button>
@@ -73,7 +71,7 @@ onMounted(async () => {
           >
             <FontAwesomeIcon
               :icon="faPlus"
-              class="mr-2"
+              class="app-nav-icon mr-2"
             />
             {{ t('nav.newMatch') }}
           </button>
@@ -97,12 +95,19 @@ onMounted(async () => {
       >
         {{ t('errors.generic') }}
       </p>
-      <p
+      <div
         v-if="storageRefused"
-        class="notification is-warning"
+        class="notification is-warning is-light"
+        role="status"
       >
+        <button
+          type="button"
+          class="delete"
+          :aria-label="t('common.close')"
+          @click="storageRefused = false"
+        />
         {{ t('setup.storageHint') }}
-      </p>
+      </div>
 
       <HistoryView v-if="screen.name === 'history'" />
       <MatchSetup
@@ -124,3 +129,15 @@ onMounted(async () => {
     </div>
   </section>
 </template>
+
+<style scoped>
+.app-nav {
+  flex-wrap: nowrap;
+}
+
+@media (width < 480px) {
+  .app-nav-icon {
+    display: none;
+  }
+}
+</style>

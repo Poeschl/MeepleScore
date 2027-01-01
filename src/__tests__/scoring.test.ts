@@ -16,7 +16,7 @@ const PLAYER_B = 'player-b'
 const PLAYER_C = 'player-c'
 
 function participant(playerId: string): Participant {
-  return { playerId, name: playerId, color: '#000000', rotation: 0 }
+  return { playerId, name: playerId, color: 'red', rotation: 0 }
 }
 
 function matchWith(
