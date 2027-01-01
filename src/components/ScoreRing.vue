@@ -133,6 +133,7 @@ function onPointerMove(event: PointerEvent): void {
   }
   drag.value = { ...drag.value, ring: moveRingDrag(drag.value.ring, pointerAngle(event, drag.value.center)) }
 }
+
 function onPointerUp(event: PointerEvent): void {
   if (drag.value?.pointerId !== event.pointerId) {
     return
@@ -189,7 +190,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Hidden from assistive technology: the number field is the alternative to the ring (NFR-10). -->
+  <!-- Hidden from assistive technology: the ring works with a pointer only (FR-13, NFR-10). -->
   <svg
     ref="svg"
     class="score-ring"
@@ -254,6 +255,8 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+  /* A drag must not scroll the page. Set on the svg, because browsers ignore it on a g element. */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -291,8 +294,6 @@ onBeforeUnmount(() => {
 
 .score-ring-handle {
   cursor: pointer;
-  /* A drag must not scroll the page. */
-  touch-action: none;
 }
 
 .score-ring-handle.is-draggable {
