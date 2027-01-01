@@ -121,6 +121,9 @@ export default {
       'Dein Browser hat nicht zugesagt, deine Daten dauerhaft zu behalten. Bei Speichermangel kann er sie löschen. Füge MeepleScore zum Home-Bildschirm hinzu und exportiere deine Daten regelmäßig.',
   },
   match: {
+    ring: 'Wertungsring',
+    ringHandle: 'Punkte für {name}: Pfeiltasten ändern, Enter bestätigt, Escape bricht ab',
+    ringSelect: 'Punkte für {name} erfassen',
     back: 'Zurück',
     undo: 'Letzte Punkteänderung rückgängig machen',
     changes: 'Punkteänderungen',

@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { playerFill, playerOnFill, playerText } from '../config/player-colors'
 import { formatSigned, initialOf } from '../domain/format'
-import { angleOf, moveRingDrag, pendingPoints, startRingDrag, type RingDrag } from '../domain/scoring'
+import {
+  angleOf,
+  moveRingDrag,
+  pendingPoints,
+  startRingDrag,
+  stepRingDrag,
+  type RingDrag,
+} from '../domain/scoring'
 import type { Participant } from '../domain/types'
 
 // Above this count the handles are shown without a ring until the user taps one (FR-12).
@@ -13,7 +21,7 @@ const HANDLE_RADIUS = 31
 // Share of a grid cell that a handle fills.
 const GRID_FILL = 0.4
 const FULL_TURN = 2 * Math.PI
-
+const KEY_STEPS: Readonly<Partial<Record<string, number>>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }
 const props = defineProps<{
   participants: readonly Participant[]
   pointsPerTurn: number
@@ -25,9 +33,12 @@ const emit = defineEmits<{
   active: [playerId: string | null]
 }>()
 
+const { t } = useI18n()
+
 interface ActiveDrag {
   readonly playerId: string
-  readonly pointerId: number
+  // Null while the keyboard moves the handle.
+  readonly pointerId: number | null
   readonly ring: RingDrag
   // Fixed at the start: a layout shift during the drag must not count as movement.
   readonly center: Point
@@ -114,7 +125,8 @@ function pointerAngle(event: PointerEvent, center: Point): number {
 
 function onPointerDown(event: PointerEvent, playerId: string): void {
   clickFollowsDrag = false
-  if (!ringVisible.value || drag.value || event.button !== 0) {
+  // A pointer takes over from an unconfirmed keyboard change.
+  if (!ringVisible.value || (drag.value && drag.value.pointerId !== null) || event.button !== 0) {
     return
   }
   const ring = measure()
@@ -167,6 +179,47 @@ function onHandleClick(playerId: string): void {
   clickFollowsDrag = false
 }
 
+// Arrow keys change the pending points, Enter saves them, Escape discards them (FR-12).
+function onKeyDown(event: KeyboardEvent, playerId: string): void {
+  const step = KEY_STEPS[event.key]
+  if (step === undefined && !['Enter', ' ', 'Escape'].includes(event.key)) {
+    return
+  }
+  event.preventDefault()
+  if (drag.value && drag.value.pointerId !== null) {
+    return
+  }
+  if (!ringVisible.value) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      focusedId.value = playerId
+    }
+    return
+  }
+  const current = drag.value?.playerId === playerId ? drag.value : null
+  if (step !== undefined) {
+    const ring = stepRingDrag(current?.ring ?? startRingDrag(0), step, props.pointsPerTurn)
+    drag.value = { playerId, pointerId: null, center: { x: 0, y: 0 }, ring }
+    emit('active', playerId)
+  } else if (event.key === 'Enter') {
+    const points = current ? pending.value : 0
+    endDrag()
+    focusedId.value = null
+    if (points !== 0) {
+      emit('score', playerId, points)
+    }
+  } else if (event.key === 'Escape') {
+    endDrag()
+    focusedId.value = null
+  }
+}
+
+// Leaving a handle discards an unconfirmed keyboard change.
+function onBlur(playerId: string): void {
+  if (drag.value?.pointerId === null && drag.value.playerId === playerId) {
+    endDrag()
+  }
+}
+
 function onDocumentPointerDown(event: PointerEvent): void {
   if (focusedId.value === null || drag.value) {
     return
@@ -190,12 +243,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Hidden from assistive technology: the ring works with a pointer only (FR-13, NFR-10). -->
   <svg
     ref="svg"
     class="score-ring"
     :viewBox="'0 0 ' + 2 * CENTER + ' ' + 2 * CENTER"
-    aria-hidden="true"
+    role="group"
+    :aria-label="t('match.ring')"
   >
     <circle
       v-if="ringVisible"
@@ -232,12 +285,18 @@ onBeforeUnmount(() => {
       :class="{ 'is-dimmed': drag && drag.playerId !== participant.playerId, 'is-draggable': ringVisible }"
       :transform="handlePosition(participant.playerId, angle, index)"
       :data-player="participant.playerId"
+      tabindex="0"
+      :role="ringVisible ? 'slider' : 'button'"
+      :aria-label="t(ringVisible ? 'match.ringHandle' : 'match.ringSelect', { name: participant.name })"
+      :aria-valuenow="ringVisible ? (drag?.playerId === participant.playerId ? pending : 0) : undefined"
       @pointerdown="onPointerDown($event, participant.playerId)"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerCancel"
       @lostpointercapture="onPointerCancel"
       @click="onHandleClick(participant.playerId)"
+      @keydown="onKeyDown($event, participant.playerId)"
+      @blur="onBlur(participant.playerId)"
     >
       <circle
         :r="handleRadius"
@@ -294,6 +353,12 @@ onBeforeUnmount(() => {
 
 .score-ring-handle {
   cursor: pointer;
+  outline: none;
+}
+
+.score-ring-handle:focus-visible circle {
+  stroke: var(--bulma-text-strong);
+  stroke-width: 6;
 }
 
 .score-ring-handle.is-draggable {

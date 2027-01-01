@@ -5,7 +5,7 @@ MeepleScore is a web page that replaces pen and paper for keeping score at your 
 ## Main Features
 
 - Keep score for any board or card game
-- Give or take points by dragging a colored dot around a circle
+- Give or take points by dragging a colored dot around a circle, or with the keyboard
 - See everyone's points at a glance while playing
 - Choose how a game is won and see who is in the lead
 - Choose seats and colors for your players, and reuse the settings of games you played before

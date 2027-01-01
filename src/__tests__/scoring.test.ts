@@ -7,6 +7,7 @@ import {
   pendingPoints,
   shortestAngleDelta,
   startRingDrag,
+  stepRingDrag,
   totalOf,
   winnerIds,
 } from '../domain/scoring'
@@ -316,5 +317,31 @@ describe('continueRotation', () => {
 
     // then
     expect(next).toBe(450)
+  })
+})
+
+describe('stepRingDrag', () => {
+  it('adds exactly one point per step over more than a full turn', () => {
+    // given
+    let drag = startRingDrag(0)
+
+    // when
+    for (let step = 0; step < 13; step++) {
+      drag = stepRingDrag(drag, 1, 10)
+    }
+
+    // then
+    expect(pendingPoints(drag, 10)).toBe(13)
+  })
+
+  it('counts below zero with negative steps', () => {
+    // given
+    const drag = startRingDrag(0)
+
+    // when
+    const stepped = stepRingDrag(drag, -1, 100)
+
+    // then
+    expect(pendingPoints(stepped, 100)).toBe(-1)
   })
 })

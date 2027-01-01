@@ -122,6 +122,9 @@ export default {
       'Your browser did not agree to keep your data permanently. It can delete the data when storage runs low. Add MeepleScore to your home screen and export your data regularly.',
   },
   match: {
+    ring: 'Score ring',
+    ringHandle: 'Points for {name}: arrow keys change, Enter confirms, Escape cancels',
+    ringSelect: 'Record points for {name}',
     back: 'Back',
     undo: 'Undo last score change',
     changes: 'Score changes',

@@ -93,6 +93,12 @@ export function pendingPoints(drag: RingDrag, pointsPerTurn: number): number {
   return (Math.abs(exact - nearest) < 1e-6 ? nearest : Math.trunc(exact)) || 0
 }
 
+// One key press moves the ring by whole points (FR-12).
+export function stepRingDrag(drag: RingDrag, points: number, pointsPerTurn: number): RingDrag {
+  const target = pendingPoints(drag, pointsPerTurn) + points
+  return { ...drag, accumulatedAngle: (target / pointsPerTurn) * FULL_TURN }
+}
+
 export function nextRotation(rotation: Rotation): Rotation {
   switch (rotation) {
     case 0:

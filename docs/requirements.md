@@ -135,7 +135,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 
 #### 🔥 FR-12: Record Scores with the Score Ring [Must]
 
-- **Description:** The user can add and subtract points by dragging a handle along a ring, on smartphones, tablets, and desktops.
+- **Description:** The user can add and subtract points by dragging a handle along a ring, on smartphones, tablets, and desktops, or with the keyboard.
 - **Acceptance Criteria:**
   - Given a touch screen, a mouse, or a pen, then the user can drag a handle.
   - Given a handle, then the handle shows the first letter of its player name in the color of that player.
@@ -153,6 +153,11 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given an active drag, when the user releases the handle, then the system adds the pending change to the total, saves it as one score change (FR-16), and shows all handles again.
   - Given a pending change of zero, when the user releases the handle, then the system saves no score change.
   - Given an active drag, when the browser cancels the drag, then the system changes no score.
+  - Given a keyboard, then the user can move the focus to each handle.
+  - Given a focused handle on a ring, when the user presses an arrow key, then the system changes the pending change by 1 point (right and up add, left and down subtract).
+  - Given a pending change from the keyboard, when the user presses Enter, then the system saves it as one score change (FR-16).
+  - Given a pending change from the keyboard, when the user presses Escape or moves the focus away, then the system changes no score.
+  - Given more than 6 players, when the user presses Enter on a handle in the grid, then the system shows the ring of that player.
 
 #### 🚫 FR-13: Record Scores with a Number Field [Won't]
 
@@ -331,7 +336,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 | NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages only when a versioned release is published. The deployed page loads without extra configuration and is served over HTTPS. |
 | NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match, and again at each start while matches are saved. If the browser refuses at the first match, the system recommends the installation on the home screen and a regular export. |
 | NFR-09 | Updates | 🔥 Must | A new version of the web page keeps all saved data. The system never reloads the page for an update without the consent of the user. |
-| NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The score ring has no keyboard alternative in version 1. Text contrast meets WCAG 2.2 level AA in both themes. |
+| NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. Text contrast meets WCAG 2.2 level AA in both themes. |
 | NFR-11 | Storage errors | 🔥 Must | If the browser cannot save a change, the system shows an error and does not show the change as saved. |
 
 ## 5. Constraints, Assumptions & Dependencies
@@ -370,13 +375,15 @@ None.
 | 2027-01-01 | Remove the tagline below the title. | The user asked for it. No requirement changes. |
 | 2027-01-01 | Accept import format version 1 only. The version check is the place for a future conversion. | No older format has been released, so FR-26 has no older version to convert yet. The conversion is added with the first format change. |
 | 2027-01-01 | Add `fake-indexeddb` `6.2.9` as a dev dependency for the repository test. | The test runs the real IndexedDB code without a browser. No requirement changes. |
-| 2027-01-01 | Open the number field with an edit icon in the score circle, not with a tap on the player name (FR-12, FR-14). Show each total in a circle and animate its rotation. | The user saw the dialog by accident when tapping a total. |
+| 2027-01-01 | *Superseded by the removal of the number field (below).* Open the number field with an edit icon in the score circle, not with a tap on the player name (FR-12, FR-14). Show each total in a circle and animate its rotation. | The user saw the dialog by accident when tapping a total. |
 | 2027-01-01 | Hide the app navigation in the score entry on phones and tablets, and remove the open indicator there (FR-19). | The user wants the score ring or the handles to dominate the screen. The match history still shows the state (FR-22). |
 | 2027-01-01 | Offer the creation of a match on the match history only, not in the app navigation (FR-05). The rematch of a finished match stays (FR-21). | The user wants one place to create a new match. |
 | 2027-01-01 | Offer edit and delete only on the match history (FR-11, FR-23). The top bar of the score entry has icons for back, undo, change list and finish. | The user wants a score entry with few buttons. |
 | 2027-01-01 | Show one letter on each handle, and show more than 6 handles in a grid (FR-12). | The user wants larger, simpler handles. |
-| 2027-01-01 | Remove the direct input of totals (FR-13, now Won't). Points are entered with the score ring only. | The user does not want direct editing. The score entry then cannot be operated with a keyboard, which limits NFR-10. |
+| 2027-01-01 | Remove the direct input of totals (FR-13, now Won't). Points are entered with the score ring only. | The user does not want direct editing. The score entry then cannot be operated with a keyboard, which limits NFR-10. The keyboard limit is superseded by the keyboard operation of the ring (below). |
 | 2027-01-01 | Request persistent storage again at each start while matches are saved (NFR-08). | A browser that refuses at the first match can agree later, for example after the installation on the home screen. |
 | 2027-01-01 | Offer the export and the import in the settings (FR-25, FR-26). | The user wants both functions in one place. |
 | 2027-01-01 | Use the accent colors of LAN-Info-Page: red `#981515` as primary, cyan `#448e8f` as info, and a lighter red for links. | The user wants the same accent colors. The link red keeps the text contrast of NFR-10. No requirement changes. |
 | 2027-01-01 | Replace the dark blue of the logo and the browser bar with the primary red #981515, and the yellow dot with its complement, the teal #448e8f. | The user asked for the accent colors in the logo and the browser bar. The teal is the complement of the red. No requirement changes. |
+| 2027-01-01 | Operate the score ring with the keyboard: arrow keys change 1 point, Enter saves, Escape discards (FR-12, NFR-10). | Points entry was the only function without keyboard access. |
+| 2027-01-01 | Color the dot of the logo turquoise `#40e0d0`. The info color stays `#448e8f`. | The user wants turquoise as the complement of the red. No requirement changes. |
