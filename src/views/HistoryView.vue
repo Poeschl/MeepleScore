@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faTrash } from '@fortawesome/free-solid-svg-icons'
+import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { playerText } from '../config/player-colors'
 import { totalOf, winnerIds } from '../domain/scoring'
@@ -54,9 +54,22 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section>
-    <h2 class="title is-4">
-      {{ t('history.title') }}
-    </h2>
+    <div class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center mb-4">
+      <h2 class="title is-4 mb-0">
+        {{ t('history.title') }}
+      </h2>
+      <button
+        type="button"
+        class="button is-primary"
+        @click="navigate({ name: 'setup' })"
+      >
+        <FontAwesomeIcon
+          :icon="faPlus"
+          class="mr-2"
+        />
+        {{ t('history.newMatch') }}
+      </button>
+    </div>
 
     <div class="columns is-mobile is-multiline is-vcentered">
       <div class="column is-half-mobile is-one-third-tablet">

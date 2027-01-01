@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faGear, faListUl, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faGear, faListUl } from '@fortawesome/free-solid-svg-icons'
 import { findOpenMatch } from '../domain/matches'
 import { appStore, storageRefused } from '../services/app-state'
 import { navigate, screen } from '../services/navigation'
@@ -67,17 +67,6 @@ onMounted(async () => {
                 class="app-nav-icon mr-2"
               />
               {{ t('nav.matches') }}
-            </button>
-            <button
-              type="button"
-              class="button is-primary"
-              @click="navigate({ name: 'setup' })"
-            >
-              <FontAwesomeIcon
-                :icon="faPlus"
-                class="app-nav-icon mr-2"
-              />
-              {{ t('nav.newMatch') }}
             </button>
             <button
               type="button"

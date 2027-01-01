@@ -39,7 +39,6 @@ export default {
   nav: {
     label: 'Hauptnavigation',
     matches: 'Matches',
-    newMatch: 'Neues Match',
     settings: 'Einstellungen',
     back: 'Zurück',
   },
@@ -69,6 +68,7 @@ export default {
     sand: 'Sand',
   },
   history: {
+    newMatch: 'Neues Match',
     title: 'Matches',
     empty: 'Noch kein Match gespeichert.',
     noResult: 'Kein Match passt zu den Filtern.',

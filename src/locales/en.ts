@@ -40,7 +40,6 @@ export default {
   nav: {
     label: 'Main',
     matches: 'Matches',
-    newMatch: 'New match',
     settings: 'Settings',
     back: 'Back',
   },
@@ -70,6 +69,7 @@ export default {
     sand: 'Sand',
   } satisfies Record<PlayerColor, string>,
   history: {
+    newMatch: 'New match',
     title: 'Matches',
     empty: 'No match is saved yet.',
     noResult: 'No match fits the filters.',
