@@ -9,9 +9,16 @@ import {
   validatePlayerCount,
   validatePlayerName,
   validateWinCondition,
+  type ValidationCode,
 } from './validation'
 
 export const EXPORT_FORMAT_VERSION = 1
+
+const FILE_ERRORS: readonly ValidationCode[] = [
+  'unsupportedFormatVersion',
+  'duplicateSavedPlayer',
+  'multipleOpenMatches',
+]
 
 // Rotations are a setting of this device, so the export leaves them out (FR-25).
 export interface ExportedParticipant {
@@ -53,6 +60,18 @@ export function serializeExport(data: AppData, now: Date): string {
 
 // Replaces nothing: it returns the complete data of a valid file, or throws a ValidationError (FR-26).
 export function parseImportFile(text: string): AppData {
+  try {
+    return readFile(text)
+  } catch (error) {
+    // The form messages for single fields do not help the user with a file.
+    if (error instanceof ValidationError && FILE_ERRORS.includes(error.code)) {
+      throw error
+    }
+    throw new ValidationError('invalidImportFile')
+  }
+}
+
+function readFile(text: string): AppData {
   let raw: unknown
   try {
     raw = JSON.parse(text)
@@ -71,11 +90,31 @@ export function parseImportFile(text: string): AppData {
 
   const players = readArray(file, 'players').map(readPlayer)
   assertUniquePlayerNames(players)
+  assertUnique(players.map((player) => player.id))
   const matches = readArray(file, 'matches').map(readMatch)
   if (matches.filter((match) => match.state === 'open').length > 1) {
     throw new ValidationError('multipleOpenMatches')
   }
+  assertUnique(matches.map((match) => match.id))
   return { players, matches }
+}
+
+function assertUnique(ids: readonly string[]): void {
+  if (new Set(ids).size !== ids.length) {
+    throw new ValidationError('invalidImportFile')
+  }
+}
+
+// Each change must belong to a player of the match, and its total must follow from the changes before it.
+function assertConsistentChanges(match: Match): void {
+  const totals = new Map(match.participants.map((participant) => [participant.playerId, match.startScore]))
+  for (const change of match.scoreChanges) {
+    const previous = totals.get(change.playerId)
+    if (previous === undefined || previous + change.difference !== change.total) {
+      throw new ValidationError('invalidImportFile')
+    }
+    totals.set(change.playerId, change.total)
+  }
 }
 
 function assertUniquePlayerNames(players: readonly Player[]): void {
@@ -107,8 +146,9 @@ function readMatch(value: unknown): Match {
   }
   const participants = readArray(record, 'participants').map(readParticipant)
   validatePlayerCount(participants.length)
+  assertUnique(participants.map((participant) => participant.playerId))
 
-  return {
+  const match: Match = {
     id: readString(record, 'id'),
     gameName: validateGameName(readString(record, 'gameName')),
     date: readIsoDate(record, 'date'),
@@ -119,6 +159,9 @@ function readMatch(value: unknown): Match {
     participants,
     scoreChanges: readArray(record, 'scoreChanges').map(readScoreChange),
   }
+  assertUnique(match.scoreChanges.map((change) => change.id))
+  assertConsistentChanges(match)
+  return match
 }
 
 function readParticipant(value: unknown): Participant {

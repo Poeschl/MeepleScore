@@ -219,6 +219,21 @@ describe('pendingPoints', () => {
     expect(points).toBe(100)
   })
 
+  it('counts a full turn that is made of many small steps', () => {
+    // given
+    const steps = 360
+    let drag = startRingDrag(0)
+
+    // when
+    for (let step = 1; step <= steps; step++) {
+      const angle = (step / steps) * 2 * Math.PI
+      drag = moveRingDrag(drag, angleOf(Math.cos(angle), Math.sin(angle)))
+    }
+
+    // then
+    expect(pendingPoints(drag, 10)).toBe(10)
+  })
+
   it('returns negative points for a counter-clockwise turn', () => {
     // given
     const drag = { lastAngle: 0, accumulatedAngle: -2 * Math.PI }

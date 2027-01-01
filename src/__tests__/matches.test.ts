@@ -379,15 +379,26 @@ describe('deleteMatch', () => {
 })
 
 describe('rotateParticipant', () => {
-  it('rotates a player in a finished match', () => {
+  it('rotates only the selected player', () => {
+    // given
+    const match = createOne()
+
+    // when
+    const rotated = rotateParticipant(match, ANNA.id)
+
+    // then
+    expect(rotated.participants.map((participant) => participant.rotation)).toEqual([90, 0])
+  })
+
+  it('rejects a rotation in a finished match', () => {
     // given
     const finished = { ...createOne(), state: 'finished' as const }
 
     // when
-    const rotated = rotateParticipant(finished, ANNA.id)
+    const code = errorCodeOf(() => rotateParticipant(finished, ANNA.id))
 
     // then
-    expect(rotated.participants[0]?.rotation).toBe(90)
+    expect(code).toBe('matchNotOpen')
   })
 })
 

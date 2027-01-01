@@ -160,6 +160,55 @@ describe('parseImportFile', () => {
     const code = errorCodeOf(text)
 
     // then
-    expect(code).toBe('notAnInteger')
+    expect(code).toBe('invalidImportFile')
+  })
+
+  it('rejects a score change whose total does not follow from the changes before it', () => {
+    // given
+    const text = fileWith({
+      matches: [{ ...OPEN_MATCH, scoreChanges: [{ ...OPEN_MATCH.scoreChanges[0], total: 99 }] }],
+    })
+
+    // when
+    const code = errorCodeOf(text)
+
+    // then
+    expect(code).toBe('invalidImportFile')
+  })
+
+  it('rejects a score change of a player who is not in the match', () => {
+    // given
+    const text = fileWith({
+      matches: [{ ...OPEN_MATCH, scoreChanges: [{ ...OPEN_MATCH.scoreChanges[0], playerId: 'other' }] }],
+    })
+
+    // when
+    const code = errorCodeOf(text)
+
+    // then
+    expect(code).toBe('invalidImportFile')
+  })
+
+  it('rejects two matches with the same id', () => {
+    // given
+    const finished = { ...OPEN_MATCH, state: 'finished' }
+    const text = fileWith({ matches: [finished, finished] })
+
+    // when
+    const code = errorCodeOf(text)
+
+    // then
+    expect(code).toBe('invalidImportFile')
+  })
+
+  it('keeps the name of a deleted player in a match', () => {
+    // given
+    const text = fileWith({ players: [] })
+
+    // when
+    const data = parseImportFile(text)
+
+    // then
+    expect(data.matches[0].participants[0].name).toBe('Anna')
   })
 })

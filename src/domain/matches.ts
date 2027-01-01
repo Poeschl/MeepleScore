@@ -150,8 +150,9 @@ export function undoLastChange(match: Match): Match {
   return { ...match, scoreChanges: match.scoreChanges.slice(0, -1) }
 }
 
-// Rotation is a setting of this device, so it is allowed in finished matches too (FR-14).
+// A finished match shows its saved rotations and accepts no change (FR-14).
 export function rotateParticipant(match: Match, playerId: string): Match {
+  requireOpen(match)
   requireParticipant(match, playerId)
   return {
     ...match,

@@ -87,7 +87,10 @@ export function moveRingDrag(drag: RingDrag, angle: number): RingDrag {
 
 // Whole points in proportion to the angle. Counter-clockwise turns are negative (FR-12).
 export function pendingPoints(drag: RingDrag, pointsPerTurn: number): number {
-  return Math.trunc((drag.accumulatedAngle / FULL_TURN) * pointsPerTurn) || 0
+  const exact = (drag.accumulatedAngle / FULL_TURN) * pointsPerTurn
+  // Many small steps add up to slightly less than a full turn, which must not lose a point.
+  const nearest = Math.round(exact)
+  return (Math.abs(exact - nearest) < 1e-6 ? nearest : Math.trunc(exact)) || 0
 }
 
 export function nextRotation(rotation: Rotation): Rotation {
