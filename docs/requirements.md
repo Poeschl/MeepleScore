@@ -345,7 +345,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - A service worker (`vite-plugin-pwa` `2.0.0`) caches the build for offline operation (NFR-06).
   - Data is stored in IndexedDB through `idb` `8.0.4`.
   - All interface texts use `vue-i18n` `11.7.3` with German and English message files (FR-27).
-  - Unit tests use Vitest `5.1.2`. Code is linted with ESLint `10.17.0`, `eslint-plugin-vue` `10.14.0`, and `typescript-eslint` `8.79.0`.
+  - Unit tests use Vitest `5.1.2`. The repository test uses `fake-indexeddb` `6.2.9` to run IndexedDB without a browser. Code is linted with ESLint `10.17.0`, `eslint-plugin-vue` `10.14.0`, and `typescript-eslint` `8.79.0`.
   - Build tooling: `@vitejs/plugin-vue` `6.1.2`, `vue-tsc` `3.4.5` for type checks, `sass` `2.3.0` for the SCSS theme, and `jiti` `2.7.0` to load `eslint.config.ts`.
   - Service worker: custom `injectManifest` worker built with `workbox-precaching` `7.4.1` and `workbox-routing` `7.4.1`. `@eslint/js` `10.0.1` provides the ESLint base rules.
   - CI deploys the static build to GitHub Pages with the official GitHub Pages actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) (NFR-07). GitHub Pages serves the site only over HTTPS.
@@ -364,3 +364,7 @@ None.
 | 2027-01-01 | Deploy to GitHub Pages only on a published versioned release, not on every push to `main`, at the custom domain `meeplescore.poeschl.xyz`. | Users should get tested, versioned builds. The custom domain is the public address of the web page. NFR-07 is updated to match. |
 | 2027-01-01 | Add the tooling versions listed in section 5 (`vue-tsc`, `sass`, `jiti`, Workbox, `@eslint/js`) to the technical constraints. | The first implementation needs them to type check `.vue` files, compile SCSS, load the TypeScript ESLint config, and build the custom service worker. No requirement changes. |
 | 2027-01-01 | Update `sass` to `2.3.0` (Dependabot #5), `actions/setup-node` to `v7` (Dependabot #3) and `release-drafter/release-drafter` to `v8.1.0` (Dependabot #2). Keep `typescript` at `6.0.3`; the TypeScript 7 update (Dependabot #4) stays open. | Sass 2 compiles the SCSS theme without changes, and lint, type check, tests and build pass. TypeScript 7 fails `npm ci`, because `typescript-eslint` `8.79.0` and `vue-tsc` require `typescript` below `6.1.0`. No requirement changes. |
+| 2027-01-01 | Show player colors as 16 named colors with a colored dot instead of hex values. Text in a player color uses a contrast-safe variant for light and dark themes. | The user asked for readable color names. Contrast checks keep the names readable, as NFR-10 requires. No requirement changes. |
+| 2027-01-01 | Remove the tagline below the title. | The user asked for it. No requirement changes. |
+| 2027-01-01 | Accept import format version 1 only. The version check is the place for a future conversion. | No older format has been released, so FR-26 has no older version to convert yet. The conversion is added with the first format change. |
+| 2027-01-01 | Add `fake-indexeddb` `6.2.9` as a dev dependency for the repository test. | The test runs the real IndexedDB code without a browser. No requirement changes. |
