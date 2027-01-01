@@ -1,7 +1,8 @@
 name: Check for PR category label
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target in public repositories by default
+  pull_request:
     types:
       - opened
       - labeled
@@ -18,12 +19,16 @@ jobs:
       pull-requests: read
     steps:
       - name: 🏷️ Enforce category label
-        uses: jesusvasquez333/verify-pr-label-action@v1.4.0
-        with:
-          pull-request-number: "${{ github.event.pull_request.number }}"
-          github-token: "${{ secrets.GITHUB_TOKEN }}"
-          valid-labels: >-
-            breaking-change, bugfix, documentation, enhancement, refactor,
-            new-feature, maintenance, dependencies
-          # Only use the job status to indicate if the PR is valid or not
-          disable-reviews: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VALID_LABELS: >-
+            breaking-change|bugfix|documentation|enhancement|refactor|new-feature|maintenance|dependencies
+        run: |
+          # Read the current labels, the event payload can be outdated
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.labels[].name')
+
+          if ! grep -qxE "$VALID_LABELS" <<< "$labels"; then
+            echo "::error::Add at least one of these labels: ${VALID_LABELS//|/, }"
+            exit 1
+          fi
