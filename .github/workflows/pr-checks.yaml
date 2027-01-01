@@ -1,0 +1,95 @@
+name: PR Checks
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - name: ↩️ Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: 🏗️ Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 🏗️ Install packages
+        run: npm ci
+
+      - name: 🔍️ Execute linter
+        run: npm run lint
+
+      - name: 🔍️ Execute type check
+        run: npm run typecheck
+
+  tests:
+    name: Execute all tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: ↩️ Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: 🏗️ Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 🏗️ Install packages
+        run: npm ci
+
+      - name: ✅ Execute tests
+        run: npm run test
+
+  build:
+    name: Check application build
+    runs-on: ubuntu-latest
+    steps:
+      - name: ↩️ Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: 🏗️ Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 🏗️ Install packages
+        run: npm ci
+
+      - name: ⚙️ Build application
+        run: npm run build
+
+  forbid-merge-commits:
+    name: Check for merge commits in PR branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🔍️ Ensure semi-linear git history
+        uses: motlin/forbid-merge-commits-action@v1.0.8
+        with:
+          fail-on-merge-commits: 'true'

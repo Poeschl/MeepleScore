@@ -326,7 +326,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 | NFR-04 | Compatibility | ⭐ Should | All Must requirements pass in the latest two major versions of Chrome, Firefox, Safari, and Edge. |
 | NFR-05 | Touch operation | ⭐ Should | Each interactive element has a touch target of at least 44 x 44 CSS px on devices with a touch screen. |
 | NFR-06 | Offline operation | 🔥 Must | After one complete online visit, the web page opens and all functional requirements pass without a network connection. |
-| NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages on each push to `main`. The deployed page loads without extra configuration and is served over HTTPS. |
+| NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages only when a versioned release is published. The deployed page loads without extra configuration and is served over HTTPS. |
 | NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match. If the browser refuses, the system recommends the installation on the home screen and a regular export. |
 | NFR-09 | Updates | 🔥 Must | A new version of the web page keeps all saved data. The system never reloads the page for an update without the consent of the user. |
 | NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The number field is the keyboard alternative to the ring. Text contrast meets WCAG 2.2 level AA in both themes. |
@@ -346,7 +346,8 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Data is stored in IndexedDB through `idb` `8.0.4`.
   - All interface texts use `vue-i18n` `11.7.3` with German and English message files (FR-27).
   - Unit tests use Vitest `5.1.2`. Code is linted with ESLint `10.17.0`, `eslint-plugin-vue` `10.14.0`, and `typescript-eslint` `8.79.0`.
-  - Build tooling: `@vitejs/plugin-vue` `6.1.2`.
+  - Build tooling: `@vitejs/plugin-vue` `6.1.2`, `vue-tsc` `3.4.5` for type checks, `sass` `1.109.0` for the SCSS theme, and `jiti` `2.7.0` to load `eslint.config.ts`.
+  - Service worker: custom `injectManifest` worker built with `workbox-precaching` `7.4.1` and `workbox-routing` `7.4.1`. `@eslint/js` `10.0.1` provides the ESLint base rules.
   - CI deploys the static build to GitHub Pages with the official GitHub Pages actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) (NFR-07). GitHub Pages serves the site only over HTTPS.
   - Version choice: TypeScript `7.x` is not used because `typescript-eslint` `8.79.0` supports only TypeScript below `6.1.0`. Use the latest TypeScript `6.x` release until `typescript-eslint` supports `7.x`.
 - **Dependencies:** A browser that supports IndexedDB, service workers, and the Web App Manifest. Offline operation requires delivery over HTTPS.
@@ -360,3 +361,5 @@ None.
 | Date | Decision | Reason |
 |------|----------|--------|
 | 2027-01-01 | Replace the nginx container image with GitHub Pages as the deployment target (NFR-07). | The web page is static and has no server-side code, so a container is not needed. GitHub Pages serves the build over HTTPS, which offline operation requires (NFR-06). |
+| 2027-01-01 | Deploy to GitHub Pages only on a published versioned release, not on every push to `main`, at the custom domain `meeplescore.poeschl.xyz`. | Users should get tested, versioned builds. The custom domain is the public address of the web page. NFR-07 is updated to match. |
+| 2027-01-01 | Add the tooling versions listed in section 5 (`vue-tsc`, `sass`, `jiti`, Workbox, `@eslint/js`) to the technical constraints. | The first implementation needs them to type check `.vue` files, compile SCSS, load the TypeScript ESLint config, and build the custom service worker. No requirement changes. |
