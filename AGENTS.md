@@ -2,13 +2,25 @@
 
 ## Project
 
-MeepleScore is a web page for digitally recording game scores. Scores are stored locally on the device (no server, no account).
+MeepleScore is a web page for digitally recording game scores. Scores are stored locally on the device (no server, no account). The page documents points as one running total per player (negative values allowed). It has no concept of rounds. The win condition the user chooses only controls a visual winner highlight (FR-17); a match ends only through a user action (FR-20). At most one match is open: creating or reopening a match finishes the open one after confirmation (FR-05, FR-20). All device types enter points with a score ring (FR-12). All totals stay visible and rotate on tap (FR-14), and every score change is logged (FR-16). Deleting a saved player never changes existing matches (FR-03). Saved player names are unique, ignoring letter case (FR-01).
 
 ## Documentation rule
 
 Whenever a change is made to the project, update this `AGENTS.md` and `README.md` automatically in the same change if the change affects them (features, setup, structure, conventions, license). Do not wait for a separate request.
 
+Keep the `README.md` introduction to two sentences plus a list of the main features, both in non-technical language. Details belong in `docs/requirements.md`.
+
+## Requirements
+
+`docs/requirements.md` defines the scope and the requirements (`FR-*`, `NFR-*`). Read it before you implement a feature. Until the first commit of this document, IDs may be renumbered to keep the groups in order; afterwards IDs stay stable. Write answered open questions into the affected requirement. Keep a decision log (a Decisions table in that document) from the first commit of this document on. Record each decision that changes a requirement there, with its reason.
+
+## Technical stack
+
+Vue 3 and Vite single-page application in TypeScript. Bulma with a custom SCSS theme, Font Awesome icons, `vue-i18n` (German and English), `idb` for IndexedDB, `vite-plugin-pwa` service worker, Vitest tests, ESLint. CI builds an nginx container image. The stack and its versions are listed in `docs/requirements.md` (section 5).
+
 ## Conventions
 
-- All artifacts (code, comments, tests, docs, commit messages) are written in English.
+- Commit messages use gitmoji (unicode, e.g. `📝 Add README`), not Conventional Commits.
+- All artifacts (code, comments, tests, docs, commit messages) are written in English. The user interface supports German and English.
 - License: MIT (see `LICENSE`).
+- Editor folders (`.idea/`, `.vscode/`, `.vs-code/`, `.vs/`) and `.env` files are git-ignored. Never commit them.
