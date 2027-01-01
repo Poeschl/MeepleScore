@@ -280,12 +280,12 @@ onBeforeUnmount(() => {
 
 .score-ring-turn {
   opacity: 0.4;
-  stroke-width: 10;
+  stroke-width: 20;
 }
 
 .score-ring-arc {
   stroke-linecap: round;
-  stroke-width: 14;
+  stroke-width: 28;
 }
 
 .score-ring-pending {
