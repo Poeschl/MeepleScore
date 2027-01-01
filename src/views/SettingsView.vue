@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { selectLocale } from '../config/i18n'
@@ -13,7 +13,8 @@ import { downloadTextFile } from '../services/download'
 
 const { t, locale } = useI18n()
 
-const pendingImport = ref<AppData | null>(null)
+// Shallow: IndexedDB cannot store the proxies of a deep ref.
+const pendingImport = shallowRef<AppData | null>(null)
 const dataError = ref<string | undefined>(undefined)
 const dataMessage = ref<string | undefined>(undefined)
 

@@ -15,6 +15,8 @@ export interface Repository {
   replaceAll(data: AppData): Promise<void>
 }
 
+// Writes clone their input first. Data that cannot be stored then fails before the transaction starts,
+// not in the middle of it, where the browser would still save the steps before the error (NFR-11).
 export function createRepository(openDatabase: Promise<Database>): Repository {
   return {
     async load() {
@@ -23,7 +25,8 @@ export function createRepository(openDatabase: Promise<Database>): Repository {
       return { players, matches }
     },
 
-    async commit(changes) {
+    async commit(unsafeChanges) {
+      const changes = structuredClone(unsafeChanges)
       const database = await openDatabase
       const transaction = database.transaction(['players', 'matches'], 'readwrite')
       const players = transaction.objectStore('players')
@@ -43,7 +46,8 @@ export function createRepository(openDatabase: Promise<Database>): Repository {
       await transaction.done
     },
 
-    async replaceAll(data) {
+    async replaceAll(unsafeData) {
+      const data = structuredClone(unsafeData)
       const database = await openDatabase
       const transaction = database.transaction(['players', 'matches'], 'readwrite')
       const players = transaction.objectStore('players')
