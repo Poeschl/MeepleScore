@@ -26,7 +26,7 @@
       cx="958.5"
       cy="330.5"
       r="81"
-      fill="#f8b501"
+      fill="#448e8f"
     />
   </svg>
 </template>
@@ -39,8 +39,8 @@
 }
 
 .app-logo-shape {
-  fill: #021f51;
-  stroke: #021f51;
+  fill: #981515;
+  stroke: #981515;
 }
 
 .app-logo-gap {

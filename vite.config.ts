@@ -19,7 +19,7 @@ export default defineConfig({
       manifest: {
         name: 'MeepleScore',
         short_name: 'MeepleScore',
-        theme_color: '#021f51',
+        theme_color: '#981515',
         background_color: '#ffffff',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

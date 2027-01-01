@@ -379,3 +379,4 @@ None.
 | 2027-01-01 | Request persistent storage again at each start while matches are saved (NFR-08). | A browser that refuses at the first match can agree later, for example after the installation on the home screen. |
 | 2027-01-01 | Offer the export and the import in the settings (FR-25, FR-26). | The user wants both functions in one place. |
 | 2027-01-01 | Use the accent colors of LAN-Info-Page: red `#981515` as primary, cyan `#448e8f` as info, and a lighter red for links. | The user wants the same accent colors. The link red keeps the text contrast of NFR-10. No requirement changes. |
+| 2027-01-01 | Replace the dark blue of the logo and the browser bar with the primary red #981515, and the yellow dot with its complement, the teal #448e8f. | The user asked for the accent colors in the logo and the browser bar. The teal is the complement of the red. No requirement changes. |
