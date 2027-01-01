@@ -1,6 +1,6 @@
 {
   "name": "meeplescore",
-  "version": "0.0.1",
+  "version": "0.0.1-dev",
   "private": true,
   "type": "module",
   "license": "MIT",
