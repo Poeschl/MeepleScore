@@ -47,6 +47,7 @@ Same layout as the LANline frontend (`src/` with `__tests__`, `assets`, `config`
 - The web page is deployed to GitHub Pages at `https://meeplescore.poeschl.xyz` (custom domain, `public/CNAME`). The Vite `base` stays `/`.
 - The CI pipelines follow the LAN-Info-Page setup: PR checks (lint, type check, tests, build, no merge commits) and the versioned release. Only a published GitHub release deploys to Pages, pushes to `main` do not. The deployment builds the release commit, not the tag's dev commit.
 - Every workflow declares its `GITHUB_TOKEN` permissions (read-only or none at the top, write access per job), so the repository default can stay read-only.
+- Workflows use `pull_request`, not `pull_request_target`, because GitHub blocks the latter in public repositories by default.
 - Release Drafter builds the release notes from PR labels. Valid labels: `breaking-change`, `bugfix`, `documentation`, `enhancement`, `refactor`, `new-feature`, `maintenance`, `dependencies`.
 
 ## Conventions
