@@ -323,6 +323,19 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given a first visit, then the system uses the theme of the device.
   - Given a selected theme, when the user opens the web page again, then the system uses the selected theme.
 
+#### ⭐ FR-29: Show the Author Links [Should]
+
+- **Description:** The settings show links to the author and to the source code.
+- **Acceptance Criteria:**
+  - Given the settings, then their end shows links to the website of the author, the Mastodon profile of the author, and the GitHub repository.
+  - Given a link, when the user selects it, then it opens in a new tab.
+
+#### ⭐ FR-30: Show a Link Preview [Should]
+
+- **Description:** A shared link to the web page shows a preview in social media.
+- **Acceptance Criteria:**
+  - Given the address of the web page, when a service reads it without JavaScript, then it finds an English title, an English description, and a preview image of 1200 x 630 px.
+
 ## 4. Non-Functional Requirements (NFRs)
 
 | ID | Category | Priority | Requirement & Measurable Target |
@@ -348,7 +361,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - A match can have one player, to support solo games.
 - **Technical Constraints:** Versions are the latest stable releases as of 2027-01-01.
   - The web page is a single-page application built with Vue 3 `3.5.49` and Vite `8.4.6` in TypeScript `6.0.3`. It has no server-side code.
-  - Styling uses Bulma `1.0.4` with a custom SCSS theme. Icons use Font Awesome: `@fortawesome/fontawesome-svg-core` `7.3.1`, `@fortawesome/free-solid-svg-icons` `7.3.1`, `@fortawesome/vue-fontawesome` `3.3.3`.
+  - Styling uses Bulma `1.0.4` with a custom SCSS theme. Icons use Font Awesome: `@fortawesome/fontawesome-svg-core` `7.3.1`, `@fortawesome/free-solid-svg-icons` `7.3.1`, `@fortawesome/free-brands-svg-icons` `7.3.1`, `@fortawesome/vue-fontawesome` `3.3.3`.
   - A service worker (`vite-plugin-pwa` `2.0.0`) caches the build for offline operation (NFR-06).
   - Data is stored in IndexedDB through `idb` `8.0.4`.
   - All interface texts use `vue-i18n` `11.7.3` with German and English message files (FR-27).
@@ -387,3 +400,5 @@ None.
 | 2027-01-01 | Replace the dark blue of the logo and the browser bar with the primary red #981515, and the yellow dot with its complement, the teal #448e8f. | The user asked for the accent colors in the logo and the browser bar. The teal is the complement of the red. No requirement changes. |
 | 2027-01-01 | Operate the score ring with the keyboard: arrow keys change 1 point, Enter saves, Escape discards (FR-12, NFR-10). | Points entry was the only function without keyboard access. |
 | 2027-01-01 | Color the dot of the logo turquoise `#40e0d0`. The info color stays `#448e8f`. | The user wants turquoise as the complement of the red. No requirement changes. |
+| 2027-01-01 | Add the author links at the end of the settings (FR-29), like the footer of LANline. | The user asked for links to their pages and the repository. |
+| 2027-01-01 | Add a link preview with static Open Graph tags in English (FR-30). | A shared link showed only the title. Preview services do not run JavaScript, so the text cannot follow the selected language. |

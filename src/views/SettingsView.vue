@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AboutLinks from '../components/AboutLinks.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import { selectLocale } from '../config/i18n'
 import type { Locale } from '../config/locale'
@@ -159,6 +160,8 @@ async function confirmImport(): Promise<void> {
     >
       {{ dataMessage }}
     </p>
+
+    <AboutLinks />
 
     <ConfirmDialog
       v-if="pendingImport"

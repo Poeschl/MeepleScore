@@ -165,5 +165,10 @@ export default {
     importConfirm: 'Replace data',
     imported: 'The data was imported.',
   },
+  about: {
+    website: 'Website',
+    mastodon: 'Mastodon',
+    source: 'Source code on GitHub',
+  },
   errors,
 }
