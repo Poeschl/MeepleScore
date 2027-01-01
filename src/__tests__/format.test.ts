@@ -1,30 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { formatSigned, fromDateTimeLocal, initialsOf, toDateTimeLocal } from '../domain/format'
+import { formatSigned, fromDateTimeLocal, initialOf, toDateTimeLocal } from '../domain/format'
 
-describe('initialsOf', () => {
-  it('uses the first letters of the first two words', () => {
+describe('initialOf', () => {
+  it('returns the first letter of the name in upper case', () => {
     // given
-    const name = 'anna maria schmidt'
+    const name = ' anna maria'
 
     // when
-    const initials = initialsOf(name)
+    const initial = initialOf(name)
 
     // then
-    expect(initials).toBe('AM')
-  })
-
-  it('uses the first two letters of a single word', () => {
-    // given
-    const name = 'Ben'
-
-    // when
-    const initials = initialsOf(name)
-
-    // then
-    expect(initials).toBe('BE')
+    expect(initial).toBe('A')
   })
 })
-
 describe('datetime-local conversion', () => {
   it('converts a stored match date to the input value and back', () => {
     // given

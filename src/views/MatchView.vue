@@ -6,18 +6,14 @@ import {
   faArrowLeft,
   faClockRotateLeft,
   faFlagCheckered,
-  faPenToSquare,
   faRepeat,
   faRotateLeft,
-  faTrash,
   faUpRightFromSquare,
 } from '@fortawesome/free-solid-svg-icons'
 import ChangeListDialog from '../components/ChangeListDialog.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
-import MatchSettingsDialog from '../components/MatchSettingsDialog.vue'
 import PlayerTotal from '../components/PlayerTotal.vue'
 import ScoreRing from '../components/ScoreRing.vue'
-import TotalDialog from '../components/TotalDialog.vue'
 import { findOpenMatch } from '../domain/matches'
 import { totalsOf, winnerIds } from '../domain/scoring'
 import { appStore, errorMessageKey } from '../services/app-state'
@@ -28,12 +24,10 @@ const props = defineProps<{ matchId: string }>()
 
 const { t } = useI18n()
 
-type Action = 'finish' | 'reopen' | 'delete'
+type Action = 'finish' | 'reopen'
 
 const activePlayerId = ref<string | null>(null)
-const editedPlayerId = ref<string | null>(null)
 const changesOpen = ref(false)
-const settingsOpen = ref(false)
 const pendingAction = ref<Action | null>(null)
 const errorKey = ref<string | undefined>(undefined)
 
@@ -42,9 +36,6 @@ const match = computed(() => matches.value.find((candidate) => candidate.id === 
 const isOpen = computed(() => match.value?.state === 'open')
 const totals = computed<ReadonlyMap<string, number>>(() => (match.value ? totalsOf(match.value) : new Map()))
 const winners = computed<ReadonlySet<string>>(() => (match.value ? winnerIds(match.value) : new Set()))
-const editedPlayer = computed(() =>
-  match.value?.participants.find((participant) => participant.playerId === editedPlayerId.value),
-)
 // An open match elsewhere is finished when this one is reopened (FR-20).
 const otherOpenMatch = computed(() => {
   const open = findOpenMatch(matches.value)
@@ -71,32 +62,20 @@ async function run(action: () => Promise<void>): Promise<void> {
 }
 
 const dialogTitle = computed(() => {
-  switch (pendingAction.value) {
-    case 'finish':
-      return t('match.finishTitle')
-    case 'reopen':
-      return otherOpenMatch.value ? t('match.reopenReplaceTitle') : t('match.reopenTitle')
-    case 'delete':
-      return t('match.deleteTitle')
-    case null:
-      return ''
+  if (pendingAction.value === 'finish') {
+    return t('match.finishTitle')
   }
+  return otherOpenMatch.value ? t('match.reopenReplaceTitle') : t('match.reopenTitle')
 })
 
 const dialogText = computed(() => {
-  switch (pendingAction.value) {
-    case 'finish':
-      return t('match.finishText')
-    case 'reopen':
-      return otherOpenMatch.value ? t('match.reopenReplaceText') : t('match.reopenText')
-    case 'delete':
-      return t('match.deleteText')
-    case null:
-      return ''
+  if (pendingAction.value === 'finish') {
+    return t('match.finishText')
   }
+  return otherOpenMatch.value ? t('match.reopenReplaceText') : t('match.reopenText')
 })
 
-// Finishing, reopening and deleting always ask first (FR-20, FR-23).
+// Finishing and reopening always ask first (FR-20).
 async function confirmAction(): Promise<void> {
   const action = pendingAction.value
   pendingAction.value = null
@@ -104,11 +83,6 @@ async function confirmAction(): Promise<void> {
     await run(() => appStore.finishMatch(props.matchId))
   } else if (action === 'reopen') {
     await run(() => appStore.reopenMatch(props.matchId))
-  } else if (action === 'delete') {
-    await run(async () => {
-      await appStore.deleteMatch(props.matchId)
-      navigate({ name: 'history' })
-    })
   }
 }
 </script>
@@ -127,95 +101,41 @@ async function confirmAction(): Promise<void> {
       <h1 class="match-title">
         {{ match?.gameName }}
       </h1>
-      <template v-if="match">
-        <button
-          v-if="isOpen"
-          type="button"
-          class="button"
-          :aria-label="t('match.undo')"
-          :title="t('match.undo')"
-          :disabled="match.scoreChanges.length === 0"
-          @click="run(() => appStore.undoLastChange(matchId))"
-        >
-          <FontAwesomeIcon :icon="faRotateLeft" />
-        </button>
-        <button
-          type="button"
-          class="button"
-          :aria-label="t('match.changes')"
-          :title="t('match.changes')"
-          @click="changesOpen = true"
-        >
-          <FontAwesomeIcon :icon="faClockRotateLeft" />
-        </button>
-      </template>
+      <button
+        v-if="match && isOpen"
+        type="button"
+        class="button match-icon"
+        :aria-label="t('match.undo')"
+        :title="t('match.undo')"
+        :disabled="match.scoreChanges.length === 0"
+        @click="run(() => appStore.undoLastChange(matchId))"
+      >
+        <FontAwesomeIcon :icon="faRotateLeft" />
+      </button>
+      <button
+        v-if="match"
+        type="button"
+        class="button match-icon"
+        :aria-label="t('match.changes')"
+        :title="t('match.changes')"
+        @click="changesOpen = true"
+      >
+        <FontAwesomeIcon :icon="faClockRotateLeft" />
+      </button>
+      <button
+        v-if="match && isOpen"
+        type="button"
+        class="button match-icon"
+        :aria-label="t('match.finish')"
+        :title="t('match.finish')"
+        @click="pendingAction = 'finish'"
+      >
+        <FontAwesomeIcon
+          :icon="faFlagCheckered"
+          size="lg"
+        />
+      </button>
     </header>
-
-    <template v-if="match">
-      <div class="match-meta">
-        <span
-          v-if="!isOpen"
-          class="tag is-success is-light"
-        >{{ t('match.finished') }}</span>
-        <div class="buttons match-actions">
-          <template v-if="isOpen">
-            <button
-              type="button"
-              class="button is-small"
-              :aria-label="t('match.edit')"
-              :title="t('match.edit')"
-              @click="settingsOpen = true"
-            >
-              <FontAwesomeIcon :icon="faPenToSquare" />
-            </button>
-            <button
-              type="button"
-              class="button is-small"
-              @click="pendingAction = 'finish'"
-            >
-              <FontAwesomeIcon
-                :icon="faFlagCheckered"
-                class="mr-2"
-              />
-              {{ t('match.finish') }}
-            </button>
-          </template>
-          <template v-else>
-            <button
-              type="button"
-              class="button is-small is-link"
-              @click="pendingAction = 'reopen'"
-            >
-              <FontAwesomeIcon
-                :icon="faUpRightFromSquare"
-                class="mr-2"
-              />
-              {{ t('match.reopen') }}
-            </button>
-            <button
-              type="button"
-              class="button is-small"
-              @click="navigate({ name: 'setup', rematchOf: matchId })"
-            >
-              <FontAwesomeIcon
-                :icon="faRepeat"
-                class="mr-2"
-              />
-              {{ t('match.rematch') }}
-            </button>
-          </template>
-          <button
-            type="button"
-            class="button is-small is-danger is-light"
-            :aria-label="t('match.delete')"
-            :title="t('match.delete')"
-            @click="pendingAction = 'delete'"
-          >
-            <FontAwesomeIcon :icon="faTrash" />
-          </button>
-        </div>
-      </div>
-    </template>
 
     <p
       v-if="errorKey"
@@ -231,63 +151,76 @@ async function confirmAction(): Promise<void> {
     >
       {{ t('errors.matchNotFound') }}
     </p>
-    <div
-      v-else
-      class="match-board"
-    >
-      <div
-        class="match-totals"
-        :style="{ '--columns': columns }"
-      >
-        <PlayerTotal
-          v-for="participant in match.participants"
-          :key="participant.playerId"
-          :participant="participant"
-          :total="totals.get(participant.playerId) ?? match.startScore"
-          :winner="winners.has(participant.playerId)"
-          :dimmed="activePlayerId !== null && activePlayerId !== participant.playerId"
-          :editable="isOpen"
-          @rotate="run(() => appStore.rotateParticipant(matchId, participant.playerId))"
-          @edit="editedPlayerId = participant.playerId"
-        />
+    <template v-else>
+      <div class="match-board">
+        <div
+          class="match-totals"
+          :style="{ '--columns': columns }"
+        >
+          <PlayerTotal
+            v-for="participant in match.participants"
+            :key="participant.playerId"
+            :participant="participant"
+            :total="totals.get(participant.playerId) ?? match.startScore"
+            :winner="winners.has(participant.playerId)"
+            :dimmed="activePlayerId !== null && activePlayerId !== participant.playerId"
+            :editable="isOpen"
+            @rotate="run(() => appStore.rotateParticipant(matchId, participant.playerId))"
+          />
+        </div>
+        <div
+          v-if="isOpen"
+          class="match-ring"
+        >
+          <ScoreRing
+            :participants="match.participants"
+            :points-per-turn="match.pointsPerTurn"
+            @active="activePlayerId = $event"
+            @score="(playerId, points) => run(() => appStore.addDifference(matchId, playerId, points))"
+          />
+        </div>
       </div>
-      <div
-        v-if="isOpen"
-        class="match-ring"
-      >
-        <ScoreRing
-          :participants="match.participants"
-          :points-per-turn="match.pointsPerTurn"
-          @active="activePlayerId = $event"
-          @score="(playerId, points) => run(() => appStore.addDifference(matchId, playerId, points))"
-        />
-      </div>
-    </div>
 
-    <TotalDialog
-      v-if="editedPlayer"
-      :match-id="matchId"
-      :player-id="editedPlayer.playerId"
-      :player-name="editedPlayer.name"
-      :total="totals.get(editedPlayer.playerId) ?? 0"
-      @close="editedPlayerId = null"
-    />
+      <footer
+        v-if="!isOpen"
+        class="match-footer"
+      >
+        <span class="tag is-success is-light">{{ t('match.finished') }}</span>
+        <button
+          type="button"
+          class="button is-link"
+          @click="pendingAction = 'reopen'"
+        >
+          <FontAwesomeIcon
+            :icon="faUpRightFromSquare"
+            class="mr-2"
+          />
+          {{ t('match.reopen') }}
+        </button>
+        <button
+          type="button"
+          class="button"
+          @click="navigate({ name: 'setup', rematchOf: matchId })"
+        >
+          <FontAwesomeIcon
+            :icon="faRepeat"
+            class="mr-2"
+          />
+          {{ t('match.rematch') }}
+        </button>
+      </footer>
+    </template>
+
     <ChangeListDialog
       v-if="match && changesOpen"
       :match="match"
       @close="changesOpen = false"
     />
-    <MatchSettingsDialog
-      v-if="match && settingsOpen"
-      :match="match"
-      @close="settingsOpen = false"
-    />
     <ConfirmDialog
       v-if="pendingAction"
       :title="dialogTitle"
       :text="dialogText"
-      :confirm-label="pendingAction === 'delete' ? t('common.delete') : t('common.confirm')"
-      :danger="pendingAction === 'delete'"
+      :confirm-label="t('common.confirm')"
       @confirm="confirmAction"
       @cancel="pendingAction = null"
     />
@@ -307,7 +240,7 @@ async function confirmAction(): Promise<void> {
 
 @media (width < 1024px), (pointer: coarse) {
   .match {
-    min-height: 100dvh;
+    min-height: calc(100dvh - 3.5rem);
   }
 }
 
@@ -327,24 +260,6 @@ async function confirmAction(): Promise<void> {
   white-space: nowrap;
 }
 
-.match-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.match-actions {
-  margin-bottom: 0;
-  margin-left: auto;
-}
-
-.match-actions .button {
-  min-width: 44px;
-  margin-bottom: 0;
-}
-
 .match .notification {
   margin: 0;
 }
@@ -359,11 +274,10 @@ async function confirmAction(): Promise<void> {
 .match-totals {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 0.875rem 0.5rem;
-  padding-bottom: 0.5rem;
+  gap: 0.75rem 0.5rem;
 }
 
-/* The ring takes all free space. At least 300 px, so that 16 handles stay large enough (NFR-05). */
+/* The ring takes all free space, at least 300 px. */
 .match-ring {
   display: flex;
   flex: 1 1 300px;
@@ -376,6 +290,26 @@ async function confirmAction(): Promise<void> {
 .match-ring > * {
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
+}
+
+.match-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.button.match-icon {
+  min-width: 44px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--bulma-text-strong);
+}
+
+.button.match-icon:hover:enabled {
+  background: var(--bulma-background);
 }
 
 @media (width >= 900px) or ((orientation: landscape) and (width >= 640px)) {

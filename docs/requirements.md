@@ -19,7 +19,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 
 ## 2. Scope
 
-- **In Scope:** Saved players, match setup, score entry with a score ring and number fields, rotatable totals, score change list, winner highlight, match lifecycle (finish, reopen, rematch, delete), match history, data export and import, responsive layout, offline operation, German and English user interface, light and dark theme.
+- **In Scope:** Saved players, match setup, score entry with a score ring, rotatable totals, score change list, winner highlight, match lifecycle (finish, reopen, rematch, delete), match history, data export and import, responsive layout, offline operation, German and English user interface, light and dark theme.
 - **Out of Scope:** Leaderboard and statistics, player renaming (see FR-04), teams, player changes after match creation, rounds, result sharing, match notes and photos, timer, dice, legal notice page, user accounts, server storage, synchronization between devices.
 
 ## 3. Functional Requirements
@@ -127,6 +127,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 - **Description:** The user can change the settings of an open match.
 - **Acceptance Criteria:**
   - Given an open match, then the user can change the game name, the match date, the win condition (FR-07), and the points per turn (FR-09).
+  - Given the match history, then each open match offers the edit function. The score entry offers no edit function.
   - Given an open match, then the system offers no change of the start score, the players, their order, or their colors.
   - Given a finished match, then the user must reopen the match (FR-20) before a change.
 
@@ -137,9 +138,9 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 - **Description:** The user can add and subtract points by dragging a handle along a ring, on smartphones, tablets, and desktops.
 - **Acceptance Criteria:**
   - Given a touch screen, a mouse, or a pen, then the user can drag a handle.
-  - Given a handle, then the handle shows the initials of its player.
+  - Given a handle, then the handle shows the first letter of its player name in the color of that player.
   - Given at most 6 players, when the score entry opens, then the system shows a ring with one colored handle for each player.
-  - Given more than 6 players, when the score entry opens, then the system shows the colored handles without a ring.
+  - Given more than 6 players, when the score entry opens, then the system shows the colored handles in a grid without a ring.
   - Given more than 6 players, when the user taps a handle, then the system shows a ring with only the handle of that player.
   - Given a ring for one player, when the user taps outside the ring, then the system shows all handles again and changes no score.
   - Given the score entry, then the system shows the name and total of each player in the color of that player.
@@ -152,17 +153,12 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given an active drag, when the user releases the handle, then the system adds the pending change to the total, saves it as one score change (FR-16), and shows all handles again.
   - Given a pending change of zero, when the user releases the handle, then the system saves no score change.
   - Given an active drag, when the browser cancels the drag, then the system changes no score.
-  - Given the score entry, when the user selects the edit icon of a player, then the system opens the number field of that player (FR-13).
 
-#### 🔥 FR-13: Record Scores with a Number Field [Must]
+#### 🚫 FR-13: Record Scores with a Number Field [Won't]
 
 - **Description:** The user can set the total of a player directly in a number field.
 - **Acceptance Criteria:**
-  - Given an open match, when the user enters a positive integer, zero, or a negative integer, then the system sets it as the new total of the player.
-  - Given an open match, when the user enters a value that is not an integer, then the system shows an error and does not save the value.
-  - Given an open match, when the user opens the number field, then the field contains the total of the player.
-  - Given a saved total change, then the system records the signed difference as a score change (FR-16).
-  - Given negative totals, then the system calculates and shows them correctly.
+  - Given version 1, then the system offers no direct input of a total.
 
 #### 🔥 FR-14: Show and Rotate Totals [Must]
 
@@ -172,7 +168,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given a match with more than 8 players, then the user can reach each total by vertical scrolling.
   - Given an active drag on the score ring (FR-12), then all totals stay visible.
   - Given the score entry, then the system shows each player name and total in a circle in the color of that player.
-  - Given a total, when the user taps its circle outside the edit icon, then the system rotates the total and the player name 90 degrees clockwise with an animation, and it opens no dialog.
+  - Given a total, when the user taps its circle, then the system rotates the total and the player name 90 degrees clockwise with an animation, and it opens no dialog.
   - Given a total at 270 degrees, when the user taps it, then the system returns it to 0 degrees.
   - Given a rotated total, then the other totals keep their rotation.
   - Given a rotated total, when the user opens the match again, then the system shows the saved rotation.
@@ -191,7 +187,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 
 - **Description:** The user can view a list of all score changes of a match.
 - **Acceptance Criteria:**
-  - Given a score change by ring or number field, then the system saves the player, the signed difference, the new total, and the time.
+  - Given a score change by ring, then the system saves the player, the signed difference, the new total, and the time.
   - Given a match, when the user opens the change list, then the system shows all score changes with the newest first.
   - Given a match without score changes, when the user opens the change list, then the system shows a message that no change exists.
   - Given the change list, when the user closes it, then the system shows the previous view.
@@ -227,7 +223,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 - **Description:** The system shows the open match when the web page opens.
 - **Acceptance Criteria:**
   - Given an open match, when the web page opens, then the system shows the score entry of that match.
-  - Given a phone or tablet, then the score entry shows no app navigation, so that the score ring or the handles fill the screen. A back button leads to the navigation.
+  - Given a phone or tablet, then the score entry shows the logo and the title but no app navigation, so that the score ring or the handles fill the screen. A back button leads to the navigation.
   - Given no open match, when the web page opens, then the system shows the match history and a function to create a match.
 
 #### 🔥 FR-20: Finish and Reopen a Match [Must]
@@ -265,6 +261,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 
 - **Description:** The user can delete a saved match.
 - **Acceptance Criteria:**
+  - Given the match history, then each match offers the delete function. The score entry offers no delete function.
   - Given a saved match, when the user confirms the deletion, then the system removes the match.
   - Given a saved match, when the user cancels the deletion, then the system keeps the match.
   - Given the deletion of the open match, then no match is open afterwards.
@@ -332,7 +329,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 | NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages only when a versioned release is published. The deployed page loads without extra configuration and is served over HTTPS. |
 | NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match. If the browser refuses, the system recommends the installation on the home screen and a regular export. |
 | NFR-09 | Updates | 🔥 Must | A new version of the web page keeps all saved data. The system never reloads the page for an update without the consent of the user. |
-| NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The number field is the keyboard alternative to the ring. Text contrast meets WCAG 2.2 level AA in both themes. |
+| NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The score ring has no keyboard alternative in version 1. Text contrast meets WCAG 2.2 level AA in both themes. |
 | NFR-11 | Storage errors | 🔥 Must | If the browser cannot save a change, the system shows an error and does not show the change as saved. |
 
 ## 5. Constraints, Assumptions & Dependencies
@@ -374,3 +371,6 @@ None.
 | 2027-01-01 | Open the number field with an edit icon in the score circle, not with a tap on the player name (FR-12, FR-14). Show each total in a circle and animate its rotation. | The user saw the dialog by accident when tapping a total. |
 | 2027-01-01 | Hide the app navigation in the score entry on phones and tablets, and remove the open indicator there (FR-19). | The user wants the score ring or the handles to dominate the screen. The match history still shows the state (FR-22). |
 | 2027-01-01 | Offer the creation of a match on the match history only, not in the app navigation (FR-05). The rematch of a finished match stays (FR-21). | The user wants one place to create a new match. |
+| 2027-01-01 | Offer edit and delete only on the match history (FR-11, FR-23). The top bar of the score entry has icons for back, undo, change list and finish. | The user wants a score entry with few buttons. |
+| 2027-01-01 | Show one letter on each handle, and show more than 6 handles in a grid (FR-12). | The user wants larger, simpler handles. |
+| 2027-01-01 | Remove the direct input of totals (FR-13, now Won't). Points are entered with the score ring only. | The user does not want direct editing. The score entry then cannot be operated with a keyboard, which limits NFR-10. |

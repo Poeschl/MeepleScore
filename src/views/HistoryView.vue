@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
+import { faPenToSquare, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import MatchSettingsDialog from '../components/MatchSettingsDialog.vue'
 import { playerText } from '../config/player-colors'
 import { totalOf, winnerIds } from '../domain/scoring'
 import { filterMatches, sortNewestFirst, uniqueGameNames, uniquePlayerNames } from '../domain/history'
@@ -16,6 +17,7 @@ const { t, locale } = useI18n()
 const gameFilter = ref('')
 const playerFilter = ref('')
 const pendingDelete = ref<Match | null>(null)
+const editedMatch = ref<Match | null>(null)
 const errorKey = ref<string | undefined>(undefined)
 
 const matches = computed(() => appStore.data.value.matches)
@@ -214,6 +216,16 @@ async function confirmDelete(): Promise<void> {
           {{ t('history.openMatch') }}
         </button>
         <button
+          v-if="match.state === 'open'"
+          type="button"
+          class="button"
+          :aria-label="t('match.edit')"
+          :title="t('match.edit')"
+          @click="editedMatch = match"
+        >
+          <FontAwesomeIcon :icon="faPenToSquare" />
+        </button>
+        <button
           type="button"
           class="button is-danger is-light"
           :aria-label="t('common.delete')"
@@ -225,6 +237,11 @@ async function confirmDelete(): Promise<void> {
       </div>
     </article>
 
+    <MatchSettingsDialog
+      v-if="editedMatch"
+      :match="editedMatch"
+      @close="editedMatch = null"
+    />
     <ConfirmDialog
       v-if="pendingDelete"
       :title="t('history.deleteTitle')"

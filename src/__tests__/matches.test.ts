@@ -9,7 +9,6 @@ import {
   removeSavedPlayer,
   reopenMatch,
   rotateParticipant,
-  setTotal,
   undoLastChange,
   updateMatchSettings,
   type NewMatchInput,
@@ -271,30 +270,6 @@ describe('addDifference', () => {
 
     // then
     expect(code).toBe('matchNotOpen')
-  })
-})
-
-describe('setTotal', () => {
-  it('records the difference to the entered total', () => {
-    // given
-    const match = createOne({ startScore: 0 })
-
-    // when
-    const changed = setTotal(match, BEN.id, '-15', contextWithIds())
-
-    // then
-    expect(totalOf(changed, BEN.id)).toBe(-15)
-  })
-
-  it('rejects a total that is not an integer', () => {
-    // given
-    const match = createOne()
-
-    // when
-    const code = errorCodeOf(() => setTotal(match, BEN.id, 'abc', contextWithIds()))
-
-    // then
-    expect(code).toBe('notAnInteger')
   })
 })
 

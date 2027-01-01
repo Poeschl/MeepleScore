@@ -47,38 +47,36 @@ onMounted(async () => {
     :class="{ 'is-match': screen.name === 'match' }"
   >
     <div class="container">
-      <div class="app-chrome">
-        <header class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center mb-4">
-          <h1 class="title is-3 is-flex is-align-items-center mb-2">
-            <AppLogo class="mr-3" />
-            {{ t('app.title') }}
-          </h1>
-          <nav
-            class="buttons app-nav"
-            :aria-label="t('nav.label')"
+      <header class="app-header is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center">
+        <h1 class="title is-3 is-flex is-align-items-center mb-2">
+          <AppLogo class="mr-3" />
+          {{ t('app.title') }}
+        </h1>
+        <nav
+          class="buttons app-nav app-chrome"
+          :aria-label="t('nav.label')"
+        >
+          <button
+            type="button"
+            class="button"
+            @click="navigate({ name: 'history' })"
           >
-            <button
-              type="button"
-              class="button"
-              @click="navigate({ name: 'history' })"
-            >
-              <FontAwesomeIcon
-                :icon="faListUl"
-                class="app-nav-icon mr-2"
-              />
-              {{ t('nav.matches') }}
-            </button>
-            <button
-              type="button"
-              class="button"
-              :aria-label="t('nav.settings')"
-              @click="navigate({ name: 'settings' })"
-            >
-              <FontAwesomeIcon :icon="faGear" />
-            </button>
-          </nav>
-        </header>
-      </div>
+            <FontAwesomeIcon
+              :icon="faListUl"
+              class="app-nav-icon mr-2"
+            />
+            {{ t('nav.matches') }}
+          </button>
+          <button
+            type="button"
+            class="button"
+            :aria-label="t('nav.settings')"
+            @click="navigate({ name: 'settings' })"
+          >
+            <FontAwesomeIcon :icon="faGear" />
+          </button>
+        </nav>
+      </header>
 
       <p
         v-if="loadFailed"
@@ -122,7 +120,11 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* On phones and tablets the match screen belongs to the score ring. Back leads to the navigation. */
+.app-header {
+  margin-bottom: 1rem;
+}
+
+/* On phones and tablets the match screen belongs to the score ring: only logo and title stay. */
 @media (width < 1024px), (pointer: coarse) {
   .section.is-match {
     padding: 0;
@@ -130,6 +132,21 @@ onMounted(async () => {
 
   .is-match .app-chrome {
     display: none;
+  }
+
+  .is-match .app-header {
+    margin: 0;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  .is-match .app-header .title {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .is-match .app-logo {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 }
 

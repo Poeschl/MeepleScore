@@ -136,12 +136,6 @@ export function addDifference(match: Match, playerId: string, difference: number
   return { ...match, scoreChanges: [...match.scoreChanges, change] }
 }
 
-// Number field input: the new total becomes one signed difference (FR-13).
-export function setTotal(match: Match, playerId: string, rawTotal: string | number, context: RuleContext): Match {
-  const target = parseInteger(rawTotal)
-  return addDifference(match, playerId, target - totalOf(match, playerId), context)
-}
-
 export function undoLastChange(match: Match): Match {
   requireOpen(match)
   if (match.scoreChanges.length === 0) {

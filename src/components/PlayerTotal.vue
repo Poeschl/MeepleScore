@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCrown, faPen } from '@fortawesome/free-solid-svg-icons'
+import { faCrown } from '@fortawesome/free-solid-svg-icons'
 import { playerFill, playerText } from '../config/player-colors'
 import { continueRotation } from '../domain/scoring'
 import type { Participant } from '../domain/types'
@@ -17,7 +17,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   rotate: []
-  edit: []
 }>()
 
 const { t } = useI18n()
@@ -63,16 +62,6 @@ watch(
           :style="{ '--characters': Math.max(String(total).length, 3) }"
         >{{ total }}</span>
       </button>
-      <button
-        v-if="editable"
-        type="button"
-        class="player-total-edit"
-        :aria-label="t('match.editTotal', { name: participant.name })"
-        :title="t('match.editTotal', { name: participant.name })"
-        @click="emit('edit')"
-      >
-        <FontAwesomeIcon :icon="faPen" />
-      </button>
     </div>
   </div>
 </template>
@@ -81,7 +70,7 @@ watch(
 .player-total {
   justify-self: center;
   width: 100%;
-  max-width: 9rem;
+  max-width: 10rem;
   aspect-ratio: 1;
   container-type: inline-size;
   border: 3px solid;
@@ -110,21 +99,18 @@ watch(
   }
 }
 
-.player-total-rotate,
-.player-total-edit {
+.player-total-rotate {
+  position: absolute;
+  inset: 0;
   border: 0;
   background: none;
   cursor: pointer;
   font-family: inherit;
-}
-
-.player-total-rotate {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12cqi 0 0;
+  justify-content: center;
+  padding: 0;
   border-radius: 50%;
   color: inherit;
 }
@@ -133,8 +119,7 @@ watch(
   cursor: default;
 }
 
-.player-total-rotate:focus-visible,
-.player-total-edit:focus-visible {
+.player-total-rotate:focus-visible {
   outline: 2px solid var(--bulma-link);
   outline-offset: -2px;
 }
@@ -158,25 +143,9 @@ watch(
 
 .player-total-value {
   /* Long totals shrink until they fit into the circle. */
-  font-size: min(30cqi, calc(130cqi / var(--characters)));
+  font-size: min(44cqi, calc(150cqi / var(--characters)));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  line-height: 1.1;
-}
-
-/* A 44 px target (NFR-05) below the center, so that a tap on the circle center rotates. It may reach below small circles. */
-.player-total-edit {
-  position: absolute;
-  top: 60cqi;
-  left: 50%;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--bulma-text-weak);
-  transform: translateX(-50%);
-}
-
-.player-total-edit:hover {
-  color: var(--bulma-text-strong);
+  line-height: 1.05;
 }
 </style>

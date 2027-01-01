@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { playerFill, playerOnFill, playerText } from '../config/player-colors'
-import { formatSigned, initialsOf } from '../domain/format'
+import { formatSigned, initialOf } from '../domain/format'
 import { angleOf, moveRingDrag, pendingPoints, startRingDrag, type RingDrag } from '../domain/scoring'
 import type { Participant } from '../domain/types'
 
 // Above this count the handles are shown without a ring until the user taps one (FR-12).
 const MAX_PLAYERS_ON_RING = 6
 const CENTER = 150
-const RING_RADIUS = 124
-// 16 handles fit side by side on the circle, each at least 44 px wide at the minimum size.
-const HANDLE_RADIUS = 23
+const RING_RADIUS = 116
+const HANDLE_RADIUS = 31
+// Share of a grid cell that a handle fills.
+const GRID_FILL = 0.4
 const FULL_TURN = 2 * Math.PI
 
 const props = defineProps<{
@@ -54,6 +55,14 @@ const handles = computed(() =>
     }))
     .filter(({ participant }) => focusedId.value === null || participant.playerId === focusedId.value),
 )
+// Without a ring the handles stand in a grid, in seat order row by row.
+const grid = computed(() => {
+  const columns = Math.ceil(Math.sqrt(props.participants.length))
+  const cell = (2 * CENTER) / columns
+  const rows = Math.ceil(props.participants.length / columns)
+  return { columns, cell, top: CENTER - (rows * cell) / 2, radius: cell * GRID_FILL }
+})
+const handleRadius = computed(() => (ringVisible.value ? HANDLE_RADIUS : grid.value.radius))
 const activeHandle = computed(() =>
   handles.value.find(({ participant }) => participant.playerId === drag.value?.playerId),
 )
@@ -77,9 +86,14 @@ function pointAt(angle: number): { x: number; y: number } {
   return { x: CENTER + RING_RADIUS * Math.cos(angle), y: CENTER + RING_RADIUS * Math.sin(angle) }
 }
 
-function handlePosition(playerId: string, angle: number): string {
+function gridPoint(index: number): Point {
+  const { columns, cell, top } = grid.value
+  return { x: ((index % columns) + 0.5) * cell, y: top + (Math.floor(index / columns) + 0.5) * cell }
+}
+
+function handlePosition(playerId: string, angle: number, index: number): string {
   const moved = drag.value?.playerId === playerId ? drag.value.ring.accumulatedAngle : 0
-  const point = pointAt(angle + moved)
+  const point = ringVisible.value ? pointAt(angle + moved) : gridPoint(index)
   return 'translate(' + String(point.x) + ' ' + String(point.y) + ')'
 }
 
@@ -211,11 +225,11 @@ onBeforeUnmount(() => {
       >{{ formatSigned(pending) }}</text>
     </template>
     <g
-      v-for="{ participant, angle } in handles"
+      v-for="({ participant, angle }, index) in handles"
       :key="participant.playerId"
       class="score-ring-handle"
       :class="{ 'is-dimmed': drag && drag.playerId !== participant.playerId, 'is-draggable': ringVisible }"
-      :transform="handlePosition(participant.playerId, angle)"
+      :transform="handlePosition(participant.playerId, angle, index)"
       :data-player="participant.playerId"
       @pointerdown="onPointerDown($event, participant.playerId)"
       @pointermove="onPointerMove"
@@ -225,10 +239,12 @@ onBeforeUnmount(() => {
       @click="onHandleClick(participant.playerId)"
     >
       <circle
-        :r="HANDLE_RADIUS"
+        :r="handleRadius"
         :style="{ fill: playerFill(participant.color) }"
       />
-      <text :style="{ fill: playerOnFill(participant.color) }">{{ initialsOf(participant.name) }}</text>
+      <text
+        :style="{ fill: playerOnFill(participant.color), fontSize: handleRadius + 'px' }"
+      >{{ initialOf(participant.name) }}</text>
     </g>
   </svg>
 </template>
@@ -275,7 +291,6 @@ onBeforeUnmount(() => {
 
 .score-ring-handle {
   cursor: pointer;
-  font-size: 17px;
   /* A drag must not scroll the page. */
   touch-action: none;
 }

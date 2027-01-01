@@ -9,7 +9,6 @@ import {
   removeSavedPlayer,
   reopenMatch,
   rotateParticipant,
-  setTotal,
   undoLastChange,
   updateMatchSettings,
   type MatchSettingsInput,
@@ -33,7 +32,6 @@ export interface AppStore {
   createMatch(input: NewMatchInput): Promise<void>
   updateMatchSettings(matchId: string, changes: MatchSettingsInput): Promise<void>
   addDifference(matchId: string, playerId: string, difference: number): Promise<void>
-  setTotal(matchId: string, playerId: string, total: string | number): Promise<void>
   undoLastChange(matchId: string): Promise<void>
   rotateParticipant(matchId: string, playerId: string): Promise<void>
   finishMatch(matchId: string): Promise<void>
@@ -127,10 +125,6 @@ export function createAppStore(dependencies: StoreDependencies): AppStore {
 
     addDifference(matchId, playerId, difference) {
       return mutateMatch(matchId, (match, context) => addDifference(match, playerId, difference, context))
-    },
-
-    setTotal(matchId, playerId, total) {
-      return mutateMatch(matchId, (match, context) => setTotal(match, playerId, total, context))
     },
 
     undoLastChange(matchId) {
