@@ -378,3 +378,4 @@ None.
 | 2027-01-01 | Remove the direct input of totals (FR-13, now Won't). Points are entered with the score ring only. | The user does not want direct editing. The score entry then cannot be operated with a keyboard, which limits NFR-10. |
 | 2027-01-01 | Request persistent storage again at each start while matches are saved (NFR-08). | A browser that refuses at the first match can agree later, for example after the installation on the home screen. |
 | 2027-01-01 | Offer the export and the import in the settings (FR-25, FR-26). | The user wants both functions in one place. |
+| 2027-01-01 | Use the accent colors of LAN-Info-Page: red `#981515` as primary, cyan `#448e8f` as info, and a lighter red for links. | The user wants the same accent colors. The link red keeps the text contrast of NFR-10. No requirement changes. |

@@ -1,5 +1,14 @@
+@use "sass:color";
+
+// Accent colors of LAN-Info-Page.
+$accent-red: #981515;
+$accent-cyan: #448e8f;
+
 @use "bulma/sass/utilities" with (
-  $primary: #2e7d5b
+  $primary: $accent-red,
+  // Lighter than the primary color, but dark enough for a 4.5:1 label contrast (NFR-10).
+  $link: color.adjust($accent-red, $lightness: 10%),
+  $info: $accent-cyan
 );
 @use "bulma/sass";
 
@@ -18,4 +27,9 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
+}
+
+// The pressed state of Bulma is too light for a 4.5:1 label on the dark theme, so it looks like hover (NFR-10).
+[data-theme='dark'] .button.is-link {
+  --bulma-button-active-background-l-delta: var(--bulma-button-hover-background-l-delta);
 }
