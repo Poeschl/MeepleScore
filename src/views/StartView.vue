@@ -6,6 +6,7 @@ import { faGear, faListUl } from '@fortawesome/free-solid-svg-icons'
 import { findOpenMatch } from '../domain/matches'
 import { appStore, storageRefused } from '../services/app-state'
 import { navigate, screen } from '../services/navigation'
+import { requestPersistentStorage } from '../services/storage'
 import { requestServiceWorkerVersion } from '../service-worker/version'
 import AppLogo from '../components/AppLogo.vue'
 import HistoryView from './HistoryView.vue'
@@ -27,7 +28,12 @@ async function loadData(): Promise<void> {
     loadFailed.value = true
     return
   }
-  const open = findOpenMatch(appStore.data.value.matches)
+  const { matches } = appStore.data.value
+  // A browser that refused before can agree later, for example after the installation (NFR-08).
+  if (matches.length > 0) {
+    void requestPersistentStorage()
+  }
+  const open = findOpenMatch(matches)
   navigate(open ? { name: 'match', matchId: open.id } : { name: 'history' })
 }
 

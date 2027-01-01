@@ -282,6 +282,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 
 - **Description:** The user can export all players and matches to one JSON file.
 - **Acceptance Criteria:**
+  - Given the settings, then they offer the export and the import (FR-26).
   - Given saved data, when the user starts the export, then the browser downloads one JSON file with all players and matches.
   - Given an export file, then the file contains a format version.
   - Given an export file, then each match contains all its settings, its state, its player colors, its scores, and its list of score changes.
@@ -328,7 +329,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 | NFR-05 | Touch operation | ⭐ Should | Each interactive element has a touch target of at least 44 x 44 CSS px on devices with a touch screen. |
 | NFR-06 | Offline operation | 🔥 Must | After one complete online visit, the web page opens and all functional requirements pass without a network connection. |
 | NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages only when a versioned release is published. The deployed page loads without extra configuration and is served over HTTPS. |
-| NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match. If the browser refuses, the system recommends the installation on the home screen and a regular export. |
+| NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match, and again at each start while matches are saved. If the browser refuses at the first match, the system recommends the installation on the home screen and a regular export. |
 | NFR-09 | Updates | 🔥 Must | A new version of the web page keeps all saved data. The system never reloads the page for an update without the consent of the user. |
 | NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The score ring has no keyboard alternative in version 1. Text contrast meets WCAG 2.2 level AA in both themes. |
 | NFR-11 | Storage errors | 🔥 Must | If the browser cannot save a change, the system shows an error and does not show the change as saved. |
@@ -375,3 +376,5 @@ None.
 | 2027-01-01 | Offer edit and delete only on the match history (FR-11, FR-23). The top bar of the score entry has icons for back, undo, change list and finish. | The user wants a score entry with few buttons. |
 | 2027-01-01 | Show one letter on each handle, and show more than 6 handles in a grid (FR-12). | The user wants larger, simpler handles. |
 | 2027-01-01 | Remove the direct input of totals (FR-13, now Won't). Points are entered with the score ring only. | The user does not want direct editing. The score entry then cannot be operated with a keyboard, which limits NFR-10. |
+| 2027-01-01 | Request persistent storage again at each start while matches are saved (NFR-08). | A browser that refuses at the first match can agree later, for example after the installation on the home screen. |
+| 2027-01-01 | Offer the export and the import in the settings (FR-25, FR-26). | The user wants both functions in one place. |
