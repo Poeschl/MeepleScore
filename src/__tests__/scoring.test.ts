@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   angleOf,
+  continueRotation,
   moveRingDrag,
   nextRotation,
   pendingPoints,
@@ -291,5 +292,29 @@ describe('nextRotation', () => {
 
     // then
     expect(next).toBe(90)
+  })
+})
+
+describe('continueRotation', () => {
+  it('turns clockwise from 270 degrees to 0 degrees', () => {
+    // given
+    const shown = 270
+
+    // when
+    const next = continueRotation(shown, 0)
+
+    // then
+    expect(next).toBe(360)
+  })
+
+  it('keeps the angle when the rotation does not change', () => {
+    // given
+    const shown = 450
+
+    // when
+    const next = continueRotation(shown, 90)
+
+    // then
+    expect(next).toBe(450)
   })
 })

@@ -147,7 +147,6 @@ export default {
     deleteTitle: 'Delete this match?',
     deleteText: 'The match and all its score changes are removed. This cannot be undone.',
     finished: 'Finished',
-    open: 'Open',
     notFound: 'This match does not exist.',
     total: 'Total',
   },

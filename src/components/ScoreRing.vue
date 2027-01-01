@@ -28,6 +28,13 @@ interface ActiveDrag {
   readonly playerId: string
   readonly pointerId: number
   readonly ring: RingDrag
+  // Fixed at the start: a layout shift during the drag must not count as movement.
+  readonly center: Point
+}
+
+interface Point {
+  readonly x: number
+  readonly y: number
 }
 
 const svg = useTemplateRef<SVGSVGElement>('svg')
@@ -76,16 +83,19 @@ function handlePosition(playerId: string, angle: number): string {
   return 'translate(' + String(point.x) + ' ' + String(point.y) + ')'
 }
 
-function offsetFromCenter(event: PointerEvent): { dx: number; dy: number; scale: number } | undefined {
+function measure(): { center: Point; scale: number } | undefined {
   const box = svg.value?.getBoundingClientRect()
   if (!box) {
     return undefined
   }
   return {
-    dx: event.clientX - (box.left + box.width / 2),
-    dy: event.clientY - (box.top + box.height / 2),
+    center: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
     scale: Math.min(box.width, box.height) / (2 * CENTER),
   }
+}
+
+function pointerAngle(event: PointerEvent, center: Point): number {
+  return angleOf(event.clientX - center.x, event.clientY - center.y)
 }
 
 function onPointerDown(event: PointerEvent, playerId: string): void {
@@ -93,23 +103,22 @@ function onPointerDown(event: PointerEvent, playerId: string): void {
   if (!ringVisible.value || drag.value || event.button !== 0) {
     return
   }
-  const offset = offsetFromCenter(event)
-  if (!offset) {
+  const ring = measure()
+  if (!ring) {
     return
   }
   ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
-  drag.value = { playerId, pointerId: event.pointerId, ring: startRingDrag(angleOf(offset.dx, offset.dy)) }
+  const { center } = ring
+  drag.value = { playerId, center, pointerId: event.pointerId, ring: startRingDrag(pointerAngle(event, center)) }
   emit('active', playerId)
 }
 
 function onPointerMove(event: PointerEvent): void {
-  const offset = offsetFromCenter(event)
-  if (!offset || drag.value?.pointerId !== event.pointerId) {
+  if (drag.value?.pointerId !== event.pointerId) {
     return
   }
-  drag.value = { ...drag.value, ring: moveRingDrag(drag.value.ring, angleOf(offset.dx, offset.dy)) }
+  drag.value = { ...drag.value, ring: moveRingDrag(drag.value.ring, pointerAngle(event, drag.value.center)) }
 }
-
 function onPointerUp(event: PointerEvent): void {
   if (drag.value?.pointerId !== event.pointerId) {
     return
@@ -147,8 +156,12 @@ function onDocumentPointerDown(event: PointerEvent): void {
   if (focusedId.value === null || drag.value) {
     return
   }
-  const offset = offsetFromCenter(event)
-  if (offset && Math.hypot(offset.dx, offset.dy) > (RING_RADIUS + HANDLE_RADIUS) * offset.scale) {
+  const ring = measure()
+  if (!ring) {
+    return
+  }
+  const distance = Math.hypot(event.clientX - ring.center.x, event.clientY - ring.center.y)
+  if (distance > (RING_RADIUS + HANDLE_RADIUS) * ring.scale) {
     focusedId.value = null
   }
 }

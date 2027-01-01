@@ -146,7 +146,6 @@ export default {
     deleteTitle: 'Dieses Match löschen?',
     deleteText: 'Das Match und alle seine Punkteänderungen werden entfernt. Das lässt sich nicht rückgängig machen.',
     finished: 'Beendet',
-    open: 'Offen',
     notFound: 'Dieses Match existiert nicht.',
     total: 'Gesamt',
   },

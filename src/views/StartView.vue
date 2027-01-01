@@ -42,49 +42,54 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="section">
+  <section
+    class="section"
+    :class="{ 'is-match': screen.name === 'match' }"
+  >
     <div class="container">
-      <header class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center mb-4">
-        <h1 class="title is-3 is-flex is-align-items-center mb-2">
-          <AppLogo class="mr-3" />
-          {{ t('app.title') }}
-        </h1>
-        <nav
-          class="buttons app-nav"
-          :aria-label="t('nav.label')"
-        >
-          <button
-            type="button"
-            class="button"
-            @click="navigate({ name: 'history' })"
+      <div class="app-chrome">
+        <header class="is-flex is-flex-wrap-wrap is-justify-content-space-between is-align-items-center mb-4">
+          <h1 class="title is-3 is-flex is-align-items-center mb-2">
+            <AppLogo class="mr-3" />
+            {{ t('app.title') }}
+          </h1>
+          <nav
+            class="buttons app-nav"
+            :aria-label="t('nav.label')"
           >
-            <FontAwesomeIcon
-              :icon="faListUl"
-              class="app-nav-icon mr-2"
-            />
-            {{ t('nav.matches') }}
-          </button>
-          <button
-            type="button"
-            class="button is-primary"
-            @click="navigate({ name: 'setup' })"
-          >
-            <FontAwesomeIcon
-              :icon="faPlus"
-              class="app-nav-icon mr-2"
-            />
-            {{ t('nav.newMatch') }}
-          </button>
-          <button
-            type="button"
-            class="button"
-            :aria-label="t('nav.settings')"
-            @click="navigate({ name: 'settings' })"
-          >
-            <FontAwesomeIcon :icon="faGear" />
-          </button>
-        </nav>
-      </header>
+            <button
+              type="button"
+              class="button"
+              @click="navigate({ name: 'history' })"
+            >
+              <FontAwesomeIcon
+                :icon="faListUl"
+                class="app-nav-icon mr-2"
+              />
+              {{ t('nav.matches') }}
+            </button>
+            <button
+              type="button"
+              class="button is-primary"
+              @click="navigate({ name: 'setup' })"
+            >
+              <FontAwesomeIcon
+                :icon="faPlus"
+                class="app-nav-icon mr-2"
+              />
+              {{ t('nav.newMatch') }}
+            </button>
+            <button
+              type="button"
+              class="button"
+              :aria-label="t('nav.settings')"
+              @click="navigate({ name: 'settings' })"
+            >
+              <FontAwesomeIcon :icon="faGear" />
+            </button>
+          </nav>
+        </header>
+      </div>
 
       <p
         v-if="loadFailed"
@@ -117,7 +122,7 @@ onMounted(async () => {
       />
       <SettingsView v-else />
 
-      <p class="is-size-7 has-text-grey mt-6">
+      <p class="app-chrome is-size-7 has-text-grey mt-6">
         {{ t('version.label') }}:
         <span v-if="version">{{ version }}</span>
         <span v-else-if="versionFailed">{{ t('version.unavailable') }}</span>
@@ -128,6 +133,17 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* On phones and tablets the match screen belongs to the score ring. Back leads to the navigation. */
+@media (width < 1024px), (pointer: coarse) {
+  .section.is-match {
+    padding: 0;
+  }
+
+  .is-match .app-chrome {
+    display: none;
+  }
+}
+
 .app-nav {
   flex-wrap: nowrap;
 }

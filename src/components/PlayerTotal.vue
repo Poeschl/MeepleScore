@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCrown } from '@fortawesome/free-solid-svg-icons'
-import { playerText } from '../config/player-colors'
+import { faCrown, faPen } from '@fortawesome/free-solid-svg-icons'
+import { playerFill, playerText } from '../config/player-colors'
+import { continueRotation } from '../domain/scoring'
 import type { Participant } from '../domain/types'
 
-defineProps<{
+const props = defineProps<{
   participant: Participant
   total: number
   winner: boolean
@@ -19,126 +21,133 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+// Only grows, so that the step from 270 to 0 degrees also animates clockwise.
+const shownDegrees = ref<number>(props.participant.rotation)
+watch(
+  () => props.participant.rotation,
+  (rotation) => {
+    shownDegrees.value = continueRotation(shownDegrees.value, rotation)
+  },
+)
 </script>
 
 <template>
   <div
     class="player-total"
     :class="{ 'is-winner': winner, 'is-dimmed': dimmed }"
-    :style="{ color: playerText(participant.color) }"
+    :style="{ color: playerText(participant.color), borderColor: playerFill(participant.color) }"
   >
     <div
-      class="player-total-content"
-      :class="'is-rotated-' + participant.rotation"
+      class="player-total-face"
+      :style="{ transform: 'rotate(' + shownDegrees + 'deg)' }"
     >
       <button
         type="button"
-        class="player-total-button player-total-name"
+        class="player-total-rotate"
         :disabled="!editable"
         :title="participant.name"
-        :aria-label="t('match.editTotal', { name: participant.name })"
-        @click="emit('edit')"
-      >
-        <FontAwesomeIcon
-          v-if="winner"
-          :icon="faCrown"
-          class="player-total-crown"
-          :title="t('match.winner')"
-        />
-        <span class="player-total-label">{{ participant.name }}</span>
-      </button>
-      <button
-        type="button"
-        class="player-total-button player-total-value"
-        :style="{ '--characters': String(total).length }"
-        :disabled="!editable"
         :aria-label="t('match.rotateTotal', { name: participant.name, total })"
         @click="emit('rotate')"
       >
-        {{ total }}
+        <span class="player-total-name">
+          <FontAwesomeIcon
+            v-if="winner"
+            :icon="faCrown"
+            :title="t('match.winner')"
+          />
+          <span class="player-total-label">{{ participant.name }}</span>
+        </span>
+        <span
+          class="player-total-value"
+          :style="{ '--characters': Math.max(String(total).length, 3) }"
+        >{{ total }}</span>
+      </button>
+      <button
+        v-if="editable"
+        type="button"
+        class="player-total-edit"
+        :aria-label="t('match.editTotal', { name: participant.name })"
+        :title="t('match.editTotal', { name: participant.name })"
+        @click="emit('edit')"
+      >
+        <FontAwesomeIcon :icon="faPen" />
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* The cell is a size container, so rotated content can swap its width and height. */
 .player-total {
-  position: relative;
-  height: 92px;
-  overflow: hidden;
-  container-type: size;
-  border: 2px solid var(--bulma-border-weak);
-  border-radius: var(--bulma-radius-large);
+  justify-self: center;
+  width: 100%;
+  max-width: 9rem;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: 3px solid;
+  border-radius: 50%;
   transition: opacity 0.15s;
 }
 
 .player-total.is-winner {
-  border-color: currentcolor;
-  box-shadow: inset 0 0 0 1px currentcolor;
+  box-shadow: 0 0 0 3px currentcolor;
 }
 
 .player-total.is-dimmed {
   opacity: 0.35;
 }
 
-.player-total-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  width: 100cqw;
-  height: 100cqh;
-  container-type: inline-size;
-  transform: translate(-50%, -50%);
-}
-
-.player-total-content.is-rotated-90 {
-  width: 100cqh;
-  height: 100cqw;
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.player-total-content.is-rotated-180 {
-  transform: translate(-50%, -50%) rotate(180deg);
-}
-
-.player-total-content.is-rotated-270 {
-  width: 100cqh;
-  height: 100cqw;
-  transform: translate(-50%, -50%) rotate(270deg);
-}
-
-.player-total-button {
-  display: flex;
-  flex: 1 1 44px;
-  align-items: center;
-  justify-content: center;
+.player-total-face {
+  position: relative;
   width: 100%;
-  min-height: 44px;
-  padding: 0 0.25rem;
+  height: 100%;
+  transition: transform 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-total-face {
+    transition: none;
+  }
+}
+
+.player-total-rotate,
+.player-total-edit {
   border: 0;
   background: none;
-  color: inherit;
   cursor: pointer;
   font-family: inherit;
 }
 
-.player-total-button:disabled {
+.player-total-rotate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12cqi 0 0;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.player-total-rotate:disabled {
   cursor: default;
 }
 
-.player-total-button:focus-visible {
-  border-radius: var(--bulma-radius);
+.player-total-rotate:focus-visible,
+.player-total-edit:focus-visible {
   outline: 2px solid var(--bulma-link);
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 
 .player-total-name {
-  gap: 0.25rem;
-  font-size: 0.95rem;
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
+  justify-content: center;
+  max-width: 72cqi;
+  font-size: clamp(0.75rem, 12cqi, 1rem);
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .player-total-label {
@@ -147,15 +156,27 @@ const { t } = useI18n()
   white-space: nowrap;
 }
 
-.player-total-crown {
-  flex-shrink: 0;
-}
-
 .player-total-value {
-  /* Long totals shrink until they fit into the cell. */
-  font-size: min(2.25rem, calc(150cqi / var(--characters)));
+  /* Long totals shrink until they fit into the circle. */
+  font-size: min(30cqi, calc(130cqi / var(--characters)));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.1;
+}
+
+/* A 44 px target (NFR-05) below the center, so that a tap on the circle center rotates. It may reach below small circles. */
+.player-total-edit {
+  position: absolute;
+  top: 60cqi;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--bulma-text-weak);
+  transform: translateX(-50%);
+}
+
+.player-total-edit:hover {
+  color: var(--bulma-text-strong);
 }
 </style>

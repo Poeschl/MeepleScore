@@ -154,23 +154,19 @@ async function confirmAction(): Promise<void> {
     <template v-if="match">
       <div class="match-meta">
         <span
-          class="tag"
-          :class="isOpen ? 'is-warning' : 'is-success is-light'"
-        >
-          {{ isOpen ? t('match.open') : t('match.finished') }}
-        </span>
+          v-if="!isOpen"
+          class="tag is-success is-light"
+        >{{ t('match.finished') }}</span>
         <div class="buttons match-actions">
           <template v-if="isOpen">
             <button
               type="button"
               class="button is-small"
+              :aria-label="t('match.edit')"
+              :title="t('match.edit')"
               @click="settingsOpen = true"
             >
-              <FontAwesomeIcon
-                :icon="faPenToSquare"
-                class="mr-2"
-              />
-              {{ t('match.edit') }}
+              <FontAwesomeIcon :icon="faPenToSquare" />
             </button>
             <button
               type="button"
@@ -304,9 +300,15 @@ async function confirmAction(): Promise<void> {
   flex-direction: column;
   gap: 0.5rem;
   max-width: 75rem;
-  min-height: 100dvh;
+  min-height: calc(100dvh - 16rem);
   margin: 0 auto;
   padding: 0.5rem;
+}
+
+@media (width < 1024px), (pointer: coarse) {
+  .match {
+    min-height: 100dvh;
+  }
 }
 
 .match-bar {
@@ -335,6 +337,12 @@ async function confirmAction(): Promise<void> {
 
 .match-actions {
   margin-bottom: 0;
+  margin-left: auto;
+}
+
+.match-actions .button {
+  min-width: 44px;
+  margin-bottom: 0;
 }
 
 .match .notification {
@@ -351,20 +359,23 @@ async function confirmAction(): Promise<void> {
 .match-totals {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.875rem 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
+/* The ring takes all free space. At least 300 px, so that 16 handles stay large enough (NFR-05). */
 .match-ring {
   display: flex;
-  flex: 1 0 300px;
+  flex: 1 1 300px;
   align-items: center;
   justify-content: center;
+  min-height: min(300px, calc(100dvh - 7rem));
+  container-type: size;
 }
 
-/* The ring takes the free height, at least 300 px, so that its handles stay large enough (NFR-05). */
 .match-ring > * {
-  width: min(100%, 36rem);
-  max-height: max(300px, calc(100dvh - 16rem));
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
 }
 
 @media (width >= 900px) or ((orientation: landscape) and (width >= 640px)) {
@@ -374,12 +385,12 @@ async function confirmAction(): Promise<void> {
   }
 
   .match-totals {
-    flex: 1;
+    flex: 2;
     align-content: center;
   }
 
-  .match-ring > * {
-    max-height: max(300px, calc(100dvh - 5rem));
+  .match-ring {
+    flex: 3;
   }
 }
 </style>

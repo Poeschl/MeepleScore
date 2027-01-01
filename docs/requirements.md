@@ -151,7 +151,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given an active drag, when the user releases the handle, then the system adds the pending change to the total, saves it as one score change (FR-16), and shows all handles again.
   - Given a pending change of zero, when the user releases the handle, then the system saves no score change.
   - Given an active drag, when the browser cancels the drag, then the system changes no score.
-  - Given the score entry, when the user taps a player name, then the system opens the number field of that player (FR-13).
+  - Given the score entry, when the user selects the edit icon of a player, then the system opens the number field of that player (FR-13).
 
 #### 🔥 FR-13: Record Scores with a Number Field [Must]
 
@@ -170,7 +170,8 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - Given a match with at most 8 players and a viewport of at least 360 x 640 px, then the system shows all totals without scrolling.
   - Given a match with more than 8 players, then the user can reach each total by vertical scrolling.
   - Given an active drag on the score ring (FR-12), then all totals stay visible.
-  - Given a total, when the user taps it, then the system rotates the total and the player name 90 degrees clockwise.
+  - Given the score entry, then the system shows each player name and total in a circle in the color of that player.
+  - Given a total, when the user taps its circle outside the edit icon, then the system rotates the total and the player name 90 degrees clockwise with an animation, and it opens no dialog.
   - Given a total at 270 degrees, when the user taps it, then the system returns it to 0 degrees.
   - Given a rotated total, then the other totals keep their rotation.
   - Given a rotated total, when the user opens the match again, then the system shows the saved rotation.
@@ -225,6 +226,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 - **Description:** The system shows the open match when the web page opens.
 - **Acceptance Criteria:**
   - Given an open match, when the web page opens, then the system shows the score entry of that match.
+  - Given a phone or tablet, then the score entry shows no app navigation, so that the score ring or the handles fill the screen. A back button leads to the navigation.
   - Given no open match, when the web page opens, then the system shows the match history and a function to create a match.
 
 #### 🔥 FR-20: Finish and Reopen a Match [Must]
@@ -368,3 +370,5 @@ None.
 | 2027-01-01 | Remove the tagline below the title. | The user asked for it. No requirement changes. |
 | 2027-01-01 | Accept import format version 1 only. The version check is the place for a future conversion. | No older format has been released, so FR-26 has no older version to convert yet. The conversion is added with the first format change. |
 | 2027-01-01 | Add `fake-indexeddb` `6.2.9` as a dev dependency for the repository test. | The test runs the real IndexedDB code without a browser. No requirement changes. |
+| 2027-01-01 | Open the number field with an edit icon in the score circle, not with a tap on the player name (FR-12, FR-14). Show each total in a circle and animate its rotation. | The user saw the dialog by accident when tapping a total. |
+| 2027-01-01 | Hide the app navigation in the score entry on phones and tablets, and remove the open indicator there (FR-19). | The user wants the score ring or the handles to dominate the screen. The match history still shows the state (FR-22). |

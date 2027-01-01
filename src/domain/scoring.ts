@@ -105,3 +105,8 @@ export function nextRotation(rotation: Rotation): Rotation {
       return 0
   }
 }
+
+// The shown angle only grows, so an animation never turns backwards.
+export function continueRotation(shownDegrees: number, rotation: Rotation): number {
+  return shownDegrees + ((rotation - (shownDegrees % 360) + 360) % 360)
+}
