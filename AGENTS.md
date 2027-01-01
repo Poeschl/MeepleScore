@@ -16,7 +16,7 @@ Keep the `README.md` introduction to two sentences plus a list of the main featu
 
 ## Technical stack
 
-Vue 3 and Vite single-page application in TypeScript. Bulma with a custom SCSS theme, Font Awesome icons, `vue-i18n` (German and English), `idb` for IndexedDB, `vite-plugin-pwa` service worker, Vitest tests, ESLint. CI builds an nginx container image. The stack and its versions are listed in `docs/requirements.md` (section 5).
+Vue 3 and Vite single-page application in TypeScript. Bulma with a custom SCSS theme, Font Awesome icons, `vue-i18n` (German and English), `idb` for IndexedDB, `vite-plugin-pwa` service worker, Vitest tests, ESLint. CI deploys the static build to GitHub Pages. The stack and its versions are listed in `docs/requirements.md` (section 5).
 
 ## Conventions
 

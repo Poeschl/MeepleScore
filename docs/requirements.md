@@ -326,7 +326,7 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
 | NFR-04 | Compatibility | ⭐ Should | All Must requirements pass in the latest two major versions of Chrome, Firefox, Safari, and Edge. |
 | NFR-05 | Touch operation | ⭐ Should | Each interactive element has a touch target of at least 44 x 44 CSS px on devices with a touch screen. |
 | NFR-06 | Offline operation | 🔥 Must | After one complete online visit, the web page opens and all functional requirements pass without a network connection. |
-| NFR-07 | Deployment | ⭐ Should | CI builds a container image with nginx that serves the static web page. The image starts without extra configuration. |
+| NFR-07 | Deployment | ⭐ Should | CI deploys the static web page to GitHub Pages on each push to `main`. The deployed page loads without extra configuration and is served over HTTPS. |
 | NFR-08 | Data retention | 🔥 Must | The system requests persistent storage from the browser when the user creates the first match. If the browser refuses, the system recommends the installation on the home screen and a regular export. |
 | NFR-09 | Updates | 🔥 Must | A new version of the web page keeps all saved data. The system never reloads the page for an update without the consent of the user. |
 | NFR-10 | Accessibility | ⭐ Should | All functions are operable with a keyboard. The number field is the keyboard alternative to the ring. Text contrast meets WCAG 2.2 level AA in both themes. |
@@ -347,10 +347,16 @@ Players often record game scores on paper. MeepleScore replaces the paper with a
   - All interface texts use `vue-i18n` `11.7.3` with German and English message files (FR-27).
   - Unit tests use Vitest `5.1.2`. Code is linted with ESLint `10.17.0`, `eslint-plugin-vue` `10.14.0`, and `typescript-eslint` `8.79.0`.
   - Build tooling: `@vitejs/plugin-vue` `6.1.2`.
-  - CI builds a container image from the `nginx:1.30.9-alpine` image (stable branch) that serves the static build (NFR-07).
+  - CI deploys the static build to GitHub Pages with the official GitHub Pages actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) (NFR-07). GitHub Pages serves the site only over HTTPS.
   - Version choice: TypeScript `7.x` is not used because `typescript-eslint` `8.79.0` supports only TypeScript below `6.1.0`. Use the latest TypeScript `6.x` release until `typescript-eslint` supports `7.x`.
 - **Dependencies:** A browser that supports IndexedDB, service workers, and the Web App Manifest. Offline operation requires delivery over HTTPS.
 
 ## 6. Open Questions
 
 None.
+
+## 7. Decisions
+
+| Date | Decision | Reason |
+|------|----------|--------|
+| 2027-01-01 | Replace the nginx container image with GitHub Pages as the deployment target (NFR-07). | The web page is static and has no server-side code, so a container is not needed. GitHub Pages serves the build over HTTPS, which offline operation requires (NFR-06). |
