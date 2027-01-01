@@ -24,19 +24,21 @@ Same layout as the LANline frontend (`src/` with `__tests__`, `assets`, `config`
 
 - `src/main.ts`, `src/App.vue`: entry point and app shell.
 - `src/views/StartView.vue`: start page.
-- `src/config/`: setup modules: `i18n.ts` (`vue-i18n`), `locale.ts` (locale detection, FR-27), `database.ts` (IndexedDB through `idb`, no object stores yet).
+- `src/components/UpdateNotice.vue`: registers the service worker, offers a new version, and reloads only the tab where the user agreed.
+- `src/config/`: setup modules: `i18n.ts` (`vue-i18n`), `locale.ts` (locale detection, FR-27), `database.ts` (IndexedDB through `idb`, no object stores yet), `logging.ts` (`loglevel` with a coloured prefix, same setup as LANline; use `log` from `loglevel` in components).
 - `src/locales/`: German and English messages.
-- `src/service-worker/`: custom service worker (`sw.ts`, `injectManifest`). It precaches the build, serves `index.html` for navigation, and answers `GET_VERSION` with the app version. It never calls `skipWaiting()` (NFR-09). `sw-protocol.ts` holds the message types, `version.ts` is the page-side client.
+- `src/service-worker/`: custom service worker (`sw.ts`, `injectManifest`). It precaches the build, serves `index.html` for navigation, and answers `GET_VERSION` with the app version. In a build it calls `skipWaiting()` only after the user agreed in `UpdateNotice.vue` (NFR-09). It runs in `npm run dev` too (`devOptions`), where the version shows as `dev` and a new worker replaces the old one at once. `sw-protocol.ts` holds the message types, `version.ts` is the page-side client.
 - `src/__tests__/`: Vitest tests.
 - `src/assets/main.scss`: Bulma with the custom theme variables.
 - `public/CNAME`: custom domain for GitHub Pages.
+- `public/`: app icons. `favicon.svg` is the source; `favicon.ico`, `apple-touch-icon.png`, `pwa-*.png` and `maskable-icon-512x512.png` are exported from it. The manifest is defined in `vite.config.ts`.
 - `.github/`: CI workflows, Release Drafter config (`release-drafter.yaml`), Dependabot.
 - Root: `env.d.ts`, `vite.config.ts` (includes the Vitest config), `tsconfig.*.json` (app, service worker, node), `eslint.config.ts`.
 
 ## Versioning and releases
 
 - The version comes from git tags without a `v` prefix (`1.0.0`). The release workflow writes the tag into `package.json` and tags the commit. Between releases `main` carries `X.Y.Z-dev`.
-- `vite.config.ts` injects the `package.json` version into the service worker at build time. The page shows it, so the version is visible only in a build, not in `npm run dev`.
+- `vite.config.ts` injects the `package.json` version into the service worker at build time. The page shows it. `npm run dev` shows `dev` instead.
 - The web page is deployed to GitHub Pages at `https://meeplescore.poeschl.xyz` (custom domain, `public/CNAME`). The Vite `base` stays `/`.
 - The CI pipelines follow the LAN-Info-Page setup: PR checks (lint, type check, tests, build, no merge commits) and the versioned release. Only a published GitHub release deploys to Pages, pushes to `main` do not. The deployment builds the release commit, not the tag's dev commit.
 - Every workflow declares its `GITHUB_TOKEN` permissions (read-only or none at the top, write access per job), so the repository default can stay read-only.

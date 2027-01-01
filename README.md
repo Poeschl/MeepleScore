@@ -20,7 +20,7 @@ MeepleScore is a web page that replaces pen and paper for keeping score at your 
 Requires Node.js 24 or newer and npm 10 or newer.
 
 - `npm ci` installs the dependencies
-- `npm run dev` starts the development server (the service worker is disabled here)
+- `npm run dev` starts the development server; the service worker runs without offline caching and reports the version `dev`
 - `npm run build` type checks and builds the web page into `dist/`
 - `npm run preview` serves the build with the service worker; the version is shown on the start page
 - `npm run lint`, `npm run typecheck` and `npm run test` run the checks

@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules']),
+  globalIgnores(['dist', 'dev-dist', 'node_modules']),
   {
     files: ['**/*.{ts,vue}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
@@ -22,6 +22,10 @@ export default defineConfig([
       parserOptions: {
         parser: tseslint.parser,
       },
+    },
+    rules: {
+      // vue-tsc already reports undefined names, and it knows the browser globals.
+      'no-undef': 'off',
     },
   },
 ])

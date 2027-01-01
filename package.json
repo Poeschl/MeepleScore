@@ -21,7 +21,10 @@
     "@fortawesome/free-solid-svg-icons": "7.3.1",
     "@fortawesome/vue-fontawesome": "3.3.3",
     "bulma": "1.0.4",
+    "chalk": "6.0.1",
     "idb": "8.0.4",
+    "loglevel": "1.9.2",
+    "loglevel-plugin-prefix": "0.8.4",
     "vue": "3.5.49",
     "vue-i18n": "11.7.3"
   },

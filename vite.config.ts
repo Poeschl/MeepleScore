@@ -13,6 +13,20 @@ export default defineConfig({
       srcDir: 'src/service-worker',
       filename: 'sw.ts',
       registerType: 'prompt',
+      // The worker is an ES module (it imports Workbox), so it must load as a module in dev too.
+      devOptions: { enabled: true, type: 'module' },
+      includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'MeepleScore',
+        short_name: 'MeepleScore',
+        theme_color: '#021f51',
+        background_color: '#ffffff',
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
       injectManifest: {
         buildPlugins: {
           rollup: [
