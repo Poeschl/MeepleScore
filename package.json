@@ -33,6 +33,7 @@
     "@vitejs/plugin-vue": "6.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-vue": "10.14.0",
+    "fake-indexeddb": "6.2.9",
     "jiti": "2.7.0",
     "sass": "2.3.0",
     "typescript": "6.0.3",
